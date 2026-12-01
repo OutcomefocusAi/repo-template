@@ -85,12 +85,13 @@ run_block() { # file line: the install line must be inside a literal `run: |` bl
   done
   err "$f" "$n" "the OpenSpec install line must be inside a literal run: | block (not a folded run: > block or another key's block), so no other line joins the command"
 }
-# npm config writes: the plain forms, then npm or pnpm with any arguments before or after config|c
-# (npm option values can be separate words, as in --location user), then npm options before set.
+# npm config writes: the plain forms, then npm with any arguments before or after config|c (npm
+# option values can be separate words, as in --location user), then npm options before set. The
+# patterns are not anchored at a word start, so pnpm (which writes the same npmrc) matches too.
 tok='[^[:space:];&|]+'; val='[^-[:space:];&|][^[:space:];&|]*'
 cfgw="npmrc|npm[[:space:]]+(config|c)[[:space:]]+(set|edit)|npm[[:space:]]+set([[:space:]]|$)"
-cfgw+="|p?npm([[:space:]]+$tok)*[[:space:]]+(config|c)([[:space:]]+$tok)*[[:space:]]+(set|edit)([[:space:]]|$)"
-cfgw+="|p?npm([[:space:]]+-[^[:space:];&|]*([[:space:]]+$val)?)+[[:space:]]+set([[:space:]]|$)"
+cfgw+="|npm([[:space:]]+$tok)*[[:space:]]+(config|c)([[:space:]]+$tok)*[[:space:]]+(set|edit)([[:space:]]|$)"
+cfgw+="|npm([[:space:]]+-[^[:space:];&|]*([[:space:]]+$val)?)+[[:space:]]+set([[:space:]]|$)"
 installs=0; first_install=""
 for f in .github/workflows/*.yml .github/workflows/*.yaml .github/actions/**/action.yml .github/actions/**/action.yaml; do
   while IFS= read -r hit; do
