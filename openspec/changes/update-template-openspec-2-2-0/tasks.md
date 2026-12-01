@@ -2,12 +2,12 @@
 
 ## 1. Preconditions
 
-- [ ] 1.1 Verify Woody's approval record (option selected at 2026-11-30 6:20 PM AZ, relayed by Chief of Staff) is in `proposal.md` with where and when, and that the commit holding it is on the branch before any other task starts.
-- [ ] 1.2 Re-check upstream on the day of apply: `npm view @fission-ai/openspec dist-tags.latest` is still 2.2.0 and its publish time is 2026-11-24T19:58:21.618Z, `engines.node` is `>=22.20.0`, and the CI install with `--before=2026-11-25T00:00:00Z` into an empty prefix prints `openspec --version` 2.2.0; save the output in `evidence/`. If anything moved, stop and report.
+- [x] 1.1 Verify Woody's approval record (option selected at 2026-11-30 6:20 PM AZ, relayed by Chief of Staff) is in `proposal.md` with where and when, and that the commit holding it is on the branch before any other task starts.
+- [x] 1.2 Re-check upstream on the day of apply: `npm view @fission-ai/openspec dist-tags.latest` is still 2.2.0 and its publish time is 2026-11-24T19:58:21.618Z, `engines.node` is `>=22.20.0`, and the CI install with `--before=2026-11-25T00:00:00Z` into an empty prefix prints `openspec --version` 2.2.0; save the output in `evidence/`. If anything moved, stop and report.
 
 ## 2. OpenSpec 2.2.0
 
-- [ ] 2.1 Bump the pin to 2.2.0 and the cutoff to `2026-11-25T00:00:00Z` in `.github/workflows/ci.yml` and both `TEMPLATE_SOURCE.md` OpenSpec rows, run `openspec update` and `openspec init --scope project --tools agents --profile core` at 2.2.0 with a temporary `HOME`, commit the four new router files, and verify `git diff --stat` shows no change to the six `openspec-*` skills or `.openspec-target`, `check-openspec-pin.sh` passes with 3 records on 2.2.0, the self-tests pass, nothing appears under the real `~/.agents` or `~/.local/share/openspec`, and `rg -n "/openspec-|/opsx|slash command" .agents/skills/openspec .agents/skills/openspec-*/` finds nothing. Save the output in `evidence/`.
+- [x] 2.1 Bump the pin to 2.2.0 and the cutoff to `2026-11-25T00:00:00Z` in `.github/workflows/ci.yml` and both `TEMPLATE_SOURCE.md` OpenSpec rows, run `openspec update` and `openspec init --scope project --tools agents --profile core` at 2.2.0 with a temporary `HOME`, commit the four new router files, and verify `git diff --stat` shows no change to the six `openspec-*` skills or `.openspec-target`, `check-openspec-pin.sh` passes with 3 records on 2.2.0, the self-tests pass, nothing appears under the real `~/.agents` or `~/.local/share/openspec`, and `rg -n "/openspec-|/opsx|slash command" .agents/skills/openspec .agents/skills/openspec-*/` finds nothing. Save the output in `evidence/`.
 
 ## 3. Router coverage
 
