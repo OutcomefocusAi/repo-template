@@ -1,0 +1,64 @@
+Archive of update-template-openspec-2-2-0, 2026-11-30 18:52 MST, on top of bf2bdea, OpenSpec 2.2.0 (temporary HOME), after CI run 46556684562 (template-checks, project) was green on bf2bdea
+
+$ printf "y\n" | openspec archive update-template-openspec-2-2-0
+Task status: ✓ Complete
+
+Specs to update:
+  agent-guidance: update
+  continuous-integration: update
+  supply-chain-security: update
+Proceed with spec updates? (Y/n)
+Applying changes to openspec/specs/agent-guidance/spec.md:
+  ~ 1 modified
+Applying changes to openspec/specs/continuous-integration/spec.md:
+  ~ 1 modified
+Applying changes to openspec/specs/supply-chain-security/spec.md:
+  ~ 1 modified
+Totals: + 0, ~ 3, - 0, → 0
+Specs updated successfully.
+Change 'update-template-openspec-2-2-0' archived as '2026-11-30-update-template-openspec-2-2-0'.
+exit 0
+
+$ grep -c "^- \[x\]" tasks.md; grep -c "^- \[ \]" tasks.md
+11
+0
+
+$ openspec validate --all --strict --no-interactive
+✓ spec/agent-guidance
+✓ spec/branch-governance
+✓ spec/change-traceability
+✓ spec/continuous-integration
+✓ spec/preview-deploys
+✓ spec/release-management
+✓ spec/supply-chain-security
+✓ spec/template-lifecycle
+Totals: 8 passed, 0 failed (8 items)
+exit 0
+
+$ grep merged requirements
+openspec/specs/agent-guidance/spec.md:95:OpenSpec-generated skills SHALL live in `.agents/skills/openspec/` and `.agents/skills/openspec-*/` as produced by `openspec init --scope project --tools agents` and refreshed with `openspec update` at the pinned version, and `AGENTS.md` SHALL name the skill for each workflow step that has one. The skills SHALL stay in the repository (`skillsScope: project` in `openspec/config.yaml`), SHALL be invoked by skill name, and the repository SHALL carry no OpenSpec slash-command files.
+openspec/specs/agent-guidance/spec.md:113:#### Scenario: Router keeps the AGENTS.md workflow
+openspec/specs/continuous-integration/spec.md:86:#### Scenario: Custom skill with a similar name
+openspec/specs/supply-chain-security/spec.md:61:- **THEN** it states the pinned version's `engines.node` minimum (Node.js 22.20.0 or newer for 2.2.0), and the Node.js version CI installs meets it
+openspec/specs/supply-chain-security/spec.md:91:#### Scenario: npm config only read by a workflow
+openspec/specs/supply-chain-security/spec.md:95:#### Scenario: OpenSpec installed outside the pinned line
+openspec/specs/supply-chain-security/spec.md:99:#### Scenario: More than one pinned install line
+openspec/specs/supply-chain-security/spec.md:103:#### Scenario: Composite action scanned
+
+$ scripts/test-template-scripts.sh | tail -n1
+test-template-scripts: 206/206 passed
+$ scripts/check-em-dash.sh
+check-em-dash: no em dashes in hand-written files
+$ scripts/check-openspec-pin.sh
+check-openspec-pin: 3 records agree on 2.2.0
+$ OPENSPEC_CMD=<2.2.0 prefix install> scripts/check-openspec-skills.sh
+check-openspec-skills: 11 generated file(s) match OpenSpec 2.2.0
+$ scripts/check-ponytail-pin.sh
+check-ponytail-pin: 3 skill(s) agree on ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10 (v5.3.3-4-gebd8654)
+$ scripts/check-workflows.sh
+check-workflows: 4 workflow file(s) pass
+$ actionlint -color
+exit 0
+$ ls -d /home/box/.agents /home/box/.local/share/openspec
+ls: cannot access '/home/box/.agents': No such file or directory
+ls: cannot access '/home/box/.local/share/openspec': No such file or directory
