@@ -250,6 +250,17 @@ pin 1 "check-openspec-pin: npm config --global edit" check-openspec-pin.sh ob_ed
 pin 1 "check-openspec-pin: pnpm config set (writes the same npmrc)" check-openspec-pin.sh ob_pnpm_set "$cfgann" "npm config"
 pin 0 "check-openspec-pin: npm config get only reads config" check-openspec-pin.sh ob_cfg_get
 pin 0 "check-openspec-pin: npm config list only reads config" check-openspec-pin.sh ob_cfg_list
+# Mutation pass 1 survivors (task 5.2): each form below is caught by exactly one pattern.
+ob_opt_edit()    { ob_before 'npm --global config edit'; }
+ob_set_value()   { ob_before 'npm --location user set min-release-age-exclude=x'; }
+ob_plain_set()   { ob_before 'npm set min-release-age-exclude=x'; }
+ob_sep_guard()   { ob_before 'npm ci; git config set user.name x'; }
+os_router_gone() { st_strip; st_add "$opin" .agents/skills/openspec-*/SKILL.md; rm -r .agents/skills/openspec; }
+pin 1 "check-openspec-pin: npm --global config edit (option before config, edit)" check-openspec-pin.sh ob_opt_edit "$cfgann" "npm config"
+pin 1 "check-openspec-pin: npm --location user set (option value as its own word before set)" check-openspec-pin.sh ob_set_value "$cfgann" "npm config"
+pin 1 "check-openspec-pin: plain npm set" check-openspec-pin.sh ob_plain_set "$cfgann" "npm config"
+pin 0 "check-openspec-pin: git config set after npm ci; is not npm config" check-openspec-pin.sh ob_sep_guard
+pin 0 "check-openspec-pin: missing router folder is left to the skills check, other skills all stamped" check-openspec-pin.sh os_router_gone
 # #50: every line naming @fission-ai/openspec must be the single pinned install line.
 ob_after()       { sed -Ei "s%^([[:space:]]*)(npm install .*@fission-ai/openspec@.*)\$%\1\2\n\1$1%" .github/workflows/ci.yml; }
 ob_unpinned()    { ob_after 'npm install --global @fission-ai/openspec'; }
