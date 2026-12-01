@@ -1,27 +1,35 @@
 #!/usr/bin/env bash
 # Fails unless every record of the pinned OpenSpec version names the same exact version:
-#   - the generatedBy stamp in each .agents/skills/openspec-*/SKILL.md, where the pinned version
-#     writes one (2.1.x writes none): at most one per skill, and on every skill or on none
-#   - each @fission-ai/openspec@<version> install line in .github/workflows/*.yml and *.yaml
+#   - the generatedBy stamp in .agents/skills/openspec/SKILL.md (the router, 2.2 or later) and each
+#     .agents/skills/openspec-*/SKILL.md, where the pinned version writes one (2.1.x and 2.2.x write
+#     none): at most one per skill, and on every skill or on none
+#   - the @fission-ai/openspec@<version> install line in the scanned files: .github/workflows/*.yml
+#     and *.yaml, and composite actions .github/actions/**/action.yml and action.yaml at any depth,
+#     dot-directories and dot-files included
 #   - the OpenSpec rows of the Sources and Tool pins tables in TEMPLATE_SOURCE.md
 # The CI install pin is the reference; each record that differs gets its own error.
-# Each workflow install line must also be exactly
+# The scanned files must hold exactly one install line, and it must be exactly
 #   npm install --global --no-fund --no-audit --before=YYYY-MM-DDTHH:MM:SSZ @fission-ai/openspec@<version>
 # so npm resolves OpenSpec's dependency ranges only to versions published before that time: one
 # cutoff, no other option that overrides or exempts it (a second --before, --enjoy-by,
 # --min-release-age-exclude), and nothing after the package (||, ;, #). The cutoff must be a real
 # UTC time from 2020-01-01T00:00:00Z up to now (npm silently ignores year 0000, and a future
 # cutoff protects nothing), and must equal the cutoff in the Tool pins row of TEMPLATE_SOURCE.md.
-# No workflow may set npm config through the environment (npm_config_* / NPM_CONFIG_*) or write
-# it (npmrc, npm config set or edit, npm set), and each install line must sit in a literal
-# `run: |` block, not continued from the line before with a trailing backslash.
+# Any other line naming @fission-ai/openspec (any letter case: a second install by npm, npx, yarn
+# or pnpm, versioned or not, or a comment) fails. No scanned file may set npm config through the
+# environment (npm_config_* / NPM_CONFIG_*) or write it (npmrc, npm or pnpm config set or edit, npm
+# set, with npm options before or after config or its abbreviations c, con, conf and confi, or
+# before set; any letter case), and the install line must sit in a literal `run: |` block, not
+# continued from the line before with a trailing backslash.
 # The generated-skills check (check-openspec-skills.sh) is what ties the skill content to the pin.
 # Usage: scripts/check-openspec-pin.sh
 # Backticks in the patterns below are literal Markdown, not command substitution.
 # shellcheck disable=SC2016
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-shopt -s nullglob
+# dotglob: ** and * also match dot-directories and dot-files, so .github/actions/.setup/action.yml
+# is scanned too (bash globstar skips them otherwise).
+shopt -s nullglob globstar dotglob
 
 fail=0
 err() { echo "::error file=$1,line=$2::$3"; fail=1; }
@@ -41,8 +49,11 @@ one_match() { # file pattern description; sets hit to the single "line:text" mat
   if [ "$n" -ne 1 ]; then err "$1" 1 "expected exactly one $3, found $n"; return 1; fi
 }
 
-skills=(.agents/skills/openspec-*/SKILL.md)
-[ "${#skills[@]}" -gt 0 ] || err .agents/skills 1 "no .agents/skills/openspec-*/SKILL.md found"
+skills=()
+for f in .agents/skills/openspec/SKILL.md .agents/skills/openspec-*/SKILL.md; do
+  if [ -f "$f" ]; then skills+=("$f"); fi
+done
+[ "${#skills[@]}" -gt 0 ] || err .agents/skills 1 "no .agents/skills/openspec/SKILL.md or .agents/skills/openspec-*/SKILL.md found"
 stamped=""; first=""
 for f in "${skills[@]}"; do
   hit=$(grep -nE -e '^[[:space:]]+generatedBy:' -- "$f" || true)
@@ -78,14 +89,27 @@ run_block() { # file line: the install line must be inside a literal `run: |` bl
   done
   err "$f" "$n" "the OpenSpec install line must be inside a literal run: | block (not a folded run: > block or another key's block), so no other line joins the command"
 }
-for f in .github/workflows/*.yml .github/workflows/*.yaml; do
+# npm config writes: the plain forms, then npm with any arguments before or after config or one of
+# the abbreviations npm accepts for it, c, con, conf and confi (npm 11 rejects co; npm option values
+# can be separate words, as in --location user), then npm options before set. The
+# patterns are not anchored at a word start, so pnpm (which writes the same npmrc) matches too.
+tok='[^[:space:];&|]+'
+cfgw="npmrc|npm[[:space:]]+(c|con|conf|confi|config)[[:space:]]+(set|edit)|npm[[:space:]]+set([[:space:]]|$)"
+cfgw+="|npm([[:space:]]+$tok)*[[:space:]]+(c|con|conf|confi|config)([[:space:]]+$tok)*[[:space:]]+(set|edit)([[:space:]]|$)"
+cfgw+="|npm([[:space:]]+-[^[:space:];&|]*([[:space:]]+$tok)?)+[[:space:]]+set([[:space:]]|$)"
+installs=0; first_install=""
+for f in .github/workflows/*.yml .github/workflows/*.yaml .github/actions/**/action.yml .github/actions/**/action.yaml; do
   while IFS= read -r hit; do
-    err "$f" "${hit%%:*}" "workflows must not set npm config through the environment (npm_config_* or NPM_CONFIG_*); it can override or exempt the OpenSpec install cutoff"
+    err "$f" "${hit%%:*}" "workflows and composite actions must not set npm config through the environment (npm_config_* or NPM_CONFIG_*); it can override or exempt the OpenSpec install cutoff"
   done < <(grep -niE 'npm_config_' "$f" || true)
   while IFS= read -r hit; do
-    err "$f" "${hit%%:*}" "workflows must not write npm config (npmrc, npm config set or edit, npm set); it can override or exempt the OpenSpec install cutoff"
-  done < <(grep -niE 'npmrc|npm[[:space:]]+(config|c)[[:space:]]+(set|edit)|npm[[:space:]]+set([[:space:]]|$)' "$f" || true)
+    err "$f" "${hit%%:*}" "workflows and composite actions must not write npm config (npmrc, npm or pnpm config set or edit, npm set, with or without options); it can override or exempt the OpenSpec install cutoff"
+  done < <(grep -niE -e "$cfgw" "$f" || true)
   while IFS= read -r hit; do
+    if [[ "${hit#*:}" != *@fission-ai/openspec@* ]]; then
+      err "$f" "${hit%%:*}" "this line names @fission-ai/openspec but is not the single pinned install line; install OpenSpec only with that line (no second npm, npx, yarn or pnpm install, and no other mention of the package)"
+      continue
+    fi
     ci=$((ci + 1))
     record "$f" "${hit%%:*}" "$(sed -E 's/.*@fission-ai\/openspec@([^[:space:]]*).*/\1/' <<<"$hit")" ref
     install='^[[:space:]]*npm install --global --no-fund --no-audit --before=([^[:space:]]*) @fission-ai/openspec@[^[:space:]]+[[:space:]]*$'
@@ -94,6 +118,10 @@ for f in .github/workflows/*.yml .github/workflows/*.yaml; do
       continue
     fi
     c=${BASH_REMATCH[1]}; cutoffs+=("$c"); cutoff_at+=("$f:${hit%%:*}")
+    installs=$((installs + 1))
+    if [ "$installs" -gt 1 ]; then
+      err "$f" "${hit%%:*}" "more than one OpenSpec install: the single pinned install line is at $first_install; remove this one"
+    else first_install="$f:${hit%%:*}"; fi
     run_block "$f" "${hit%%:*}"
     # The round trip through date accepts only a real time already written YYYY-MM-DDTHH:MM:SSZ;
     # npm only warns about an impossible date and then installs with no cutoff at all.
@@ -105,7 +133,7 @@ for f in .github/workflows/*.yml .github/workflows/*.yaml; do
     elif [[ "$c" > "$now" ]]; then
       err "$f" "${hit%%:*}" "OpenSpec install cutoff '$c' is later than now ($now), so it excludes nothing. Fix: use a past time after the pinned version's publish (npm view @fission-ai/openspec time --json)"
     fi
-  done < <(grep -n '@fission-ai/openspec@' "$f" || true)
+  done < <(grep -niF '@fission-ai/openspec' "$f" || true)
 done
 [ "$ci" -gt 0 ] || err .github/workflows 1 "no @fission-ai/openspec@<version> install line found"
 
@@ -113,7 +141,7 @@ t=TEMPLATE_SOURCE.md
 if [ ! -f "$t" ]; then
   err "$t" 1 "$t not found"
 else
-  if one_match "$t" '^\| `\.agents/skills/openspec-\*/` \|' "Sources row for .agents/skills/openspec-*/"; then
+  if one_match "$t" '^\| `\.agents/skills/openspec/` and `\.agents/skills/openspec-\*/` \|' "Sources row for .agents/skills/openspec/ and .agents/skills/openspec-*/"; then
     record "$t" "${hit%%:*}" "$(sed -nE 's/.*`@fission-ai\/openspec` ([^ ,]*).*/\1/p' <<<"$hit")"
   fi
   if one_match "$t" '^\| @fission-ai/openspec \|' "Tool pins row for @fission-ai/openspec"; then

@@ -1,0 +1,8 @@
+# 4.2 #49, #50, #51 fixed in check-openspec-pin.sh, 2026-11-30 18:31 MST
+# One 4.1 expectation was corrected while implementing: the composite-action env fixture writes npm_config_ on line 3 (name: is line 1, env: line 2), not line 2. The case still asserts exit 1, the file and the line.
+$ scripts/check-openspec-pin.sh
+check-openspec-pin: 3 records agree on 2.2.0
+$ scripts/test-template-scripts.sh (FAIL lines and summary)
+test-template-scripts: 201/201 passed
+$ scripts/check-em-dash.sh
+check-em-dash: no em dashes in hand-written files

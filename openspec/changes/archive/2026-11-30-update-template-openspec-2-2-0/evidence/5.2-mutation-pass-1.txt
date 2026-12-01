@@ -1,0 +1,29 @@
+# 5.2 mutation pass 1 on aa8b66a, 2026-11-30 18:39 MST. Survivors m05, m08, m09, m11 and m17 get new self-tests (failing on the mutant); m10 is equivalent (a dash-led value is already another option), so the value pattern is simplified to the token pattern.
+mutants.sh at aa8b66a1be0186159dd62e71ecb95b67fa30f49d
+unmutated: test-template-scripts: 201/201 passed
+KILLED   m01 composite action action.yml not scanned | test-template-scripts: 198/201 passed | first: check-openspec-pin: composite action action.yml installs OpenSpec without a cutoff (exit 0, expected 1)
+KILLED   m02 composite action action.yaml not scanned | test-template-scripts: 200/201 passed | first: check-openspec-pin: nested composite action action.yaml runs npm config set (exit 0, expected 1)
+KILLED   m03 globstar off (one directory level only) | test-template-scripts: 200/201 passed | first: check-openspec-pin: nested composite action action.yaml runs npm config set (exit 0, expected 1)
+KILLED   m04 config branch with arguments removed | test-template-scripts: 198/201 passed | first: check-openspec-pin: npm config --location=user set (option after config) (exit 0, expected 1)
+SURVIVED m05 no arguments before config | test-template-scripts: 201/201 passed
+KILLED   m06 no arguments after config | test-template-scripts: 198/201 passed | first: check-openspec-pin: npm config --location=user set (option after config) (exit 0, expected 1)
+KILLED   m07 options-before-set branch removed | test-template-scripts: 200/201 passed | first: check-openspec-pin: npm --location=project set (option before set) (exit 0, expected 1)
+SURVIVED m08 option value word before set not allowed | test-template-scripts: 201/201 passed
+SURVIVED m09 argument tokens may cross shell separators | test-template-scripts: 201/201 passed
+SURVIVED m10 option value may start with a dash | test-template-scripts: 201/201 passed
+SURVIVED m11 plain config patterns dropped from the alternatives | test-template-scripts: 201/201 passed
+KILLED   m12 unversioned mention not reported as such | test-template-scripts: 195/201 passed | first: check-openspec-pin: unversioned npm install after the pinned one (output lacks: single pinned install line)
+KILLED   m13 mention search case-sensitive | test-template-scripts: 200/201 passed | first: check-openspec-pin: install in another letter case (exit 0, expected 1)
+KILLED   m14 mention search needs @version | test-template-scripts: 195/201 passed | first: check-openspec-pin: unversioned npm install after the pinned one (exit 0, expected 1)
+KILLED   m15 more than one install allowed | test-template-scripts: 199/201 passed | first: check-openspec-pin: the exact pinned install line twice (exit 0, expected 1)
+KILLED   m16 router not in the stamp scan | test-template-scripts: 199/201 passed | first: check-openspec-pin: router SKILL.md stamped with another version, the other skills unstamped (exit 0, expected 1)
+SURVIVED m17 missing router SKILL.md not skipped | test-template-scripts: 201/201 passed
+KILLED   m18 Sources row label names only openspec-* | test-template-scripts: 191/201 passed | first: check-openspec-pin: template records agree (exit 1, expected 0)
+KILLED   m19 router not listed in the skills check | test-template-scripts: 191/201 passed | first: check-openspec-skills: generated skills match (output lacks: check-openspec-skills: 11 generated file(s) match OpenSpec 2.2.0)
+KILLED   m20 skills check lists openspec* (claims look-alikes) | test-template-scripts: 199/201 passed | first: check-openspec-skills: untracked custom skill with a look-alike name (exit 1, expected 0)
+KILLED   m21 extra-file hint without the openspec name | test-template-scripts: 200/201 passed | first: check-openspec-skills: extra tracked file in the router folder (output lacks: keep a custom skill under a name other than 'openspec' that does not start with 'openspec-')
+KILLED   m22 untracked-file hint without the openspec name | test-template-scripts: 200/201 passed | first: check-openspec-skills: untracked file in the router references (output lacks: keep a custom skill under a name other than 'openspec' that does not start with 'openspec-')
+KILLED   m23 em-dash router exclusion removed | test-template-scripts: 199/201 passed | first: check-em-dash: em dash in a generated router reference file (exit 1, expected 0)
+KILLED   m24 em-dash exclusion widened to openspec*/** | test-template-scripts: 200/201 passed | first: check-em-dash: em dash in a custom skill whose name starts with openspec (exit 0, expected 1)
+KILLED   m25 em-dash exclusion widened to openspec* | test-template-scripts: 198/201 passed | first: check-em-dash: em dash in a generated router reference file (exit 1, expected 0)
+19/25 mutants killed

@@ -1,0 +1,63 @@
+# 5.1 local suite on c9ff9a2ff4b74b6104377760e96ae8a1f94a4a69 plus the uncommitted 5.2 and 5.3 evidence files (scripts and tests as committed), 2026-11-30 18:50 MST
+# OpenSpec 2.2.0 (isolated HOME), actionlint 1.7.12 and gitleaks 8.30.1 from scripts/install-ci-tools.sh, Node v24.22.1
+$ openspec --version
+2.2.0
+exit 0
+$ openspec validate --all --strict --no-interactive
+✓ spec/agent-guidance
+✓ spec/branch-governance
+✓ spec/change-traceability
+✓ spec/continuous-integration
+✓ spec/preview-deploys
+✓ spec/release-management
+✓ spec/supply-chain-security
+✓ spec/template-lifecycle
+✓ change/update-template-openspec-2-2-0
+Totals: 9 passed, 0 failed (9 items)
+exit 0
+$ scripts/test-template-scripts.sh | tail -n1
+exit 0
+test-template-scripts: 206/206 passed
+$ scripts/check-em-dash.sh
+check-em-dash: no em dashes in hand-written files
+exit 0
+$ scripts/check-openspec-pin.sh
+check-openspec-pin: 3 records agree on 2.2.0
+exit 0
+$ OPENSPEC_CMD=<2.2.0 prefix install> scripts/check-openspec-skills.sh
+check-openspec-skills: 11 generated file(s) match OpenSpec 2.2.0
+exit 0
+$ scripts/check-ponytail-pin.sh
+check-ponytail-pin: 3 skill(s) agree on ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10 (v5.3.3-4-gebd8654)
+exit 0
+$ scripts/check-workflows.sh
+check-workflows: 4 workflow file(s) pass
+exit 0
+$ actionlint -color
+exit 0
+$ gitleaks git --redact --no-banner .
+6:50PM INF no leaks found
+exit 0
+$ scripts/check-commits.sh 3e538bcf96e3b7cc80995bdf8a4ab308186d889b HEAD 52-update-template-openspec-2-2-0
+check-commits: 10 commit(s) pass on 52-update-template-openspec-2-2-0
+exit 0
+$ git diff --check origin/main (committed and working tree)
+exit 0
+$ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh lint
+::warning title=Unfilled CI slot::'lint' is a template slot. Derived repositories must replace it in their first project proposal.
+exit 0
+$ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh typecheck
+::warning title=Unfilled CI slot::'typecheck' is a template slot. Derived repositories must replace it in their first project proposal.
+exit 0
+$ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh test
+::warning title=Unfilled CI slot::'test' is a template slot. Derived repositories must replace it in their first project proposal.
+exit 0
+$ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh coverage
+::warning title=Unfilled CI slot::'coverage' is a template slot. Derived repositories must replace it in their first project proposal.
+exit 0
+$ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh build
+::warning title=Unfilled CI slot::'build' is a template slot. Derived repositories must replace it in their first project proposal.
+exit 0
+$ ls -d /home/box/.agents /home/box/.local/share/openspec
+ls: cannot access '/home/box/.agents': No such file or directory
+ls: cannot access '/home/box/.local/share/openspec': No such file or directory

@@ -1,0 +1,32 @@
+# 6.1 QA fix round (PR #53 SHIP-WITH-FIXES, D1 and D2): new self-tests against the unchanged check-openspec-pin.sh at 7bcad53, 2026-11-30 19:20 MST
+# The short option before set, capital letters and the npm set-script guard already pass; they pin existing behavior for the mutation run.
+$ scripts/test-template-scripts.sh (FAIL lines and summary)
+exit 1
+FAIL check-openspec-pin: npm conf set (abbreviation of config) (exit 0, expected 1)
+FAIL check-openspec-pin: npm con --location=user set (abbreviation with an option) (exit 0, expected 1)
+FAIL check-openspec-pin: npm confi -g set (abbreviation with a short option) (exit 0, expected 1)
+FAIL check-openspec-pin: composite action in a dot-directory runs npm config set (exit 0, expected 1)
+test-template-scripts: 209/213 passed
+
+# npm alias check, real npm 11.21.1, isolated HOME (temp dir), 2026-11-30 19:18 MST
+$ npm con set registry=https://registry.example.invalid/con/
+exit 0
+$ npm conf set registry=https://registry.example.invalid/conf/
+exit 0
+$ npm confi set registry=https://registry.example.invalid/confi/
+exit 0
+$ npm co set registry=https://registry.example.invalid/co/
+exit 1
+$ npm config set registry=https://registry.example.invalid/config/
+exit 0
+$ npm con --location=user set fund=false
+exit 0
+$ npm confi -g set audit=false   (tries to write the global npmrc; this box denies /etc/npmrc)
+npm error code EACCES
+npm error path /etc/npmrc
+npm error   code: 'EACCES',
+npm error   path: '/etc/npmrc'
+exit 243
+$ cat ~/.npmrc
+registry=https://registry.example.invalid/config/
+fund=false

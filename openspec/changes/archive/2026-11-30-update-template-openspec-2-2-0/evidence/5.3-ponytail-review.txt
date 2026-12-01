@@ -1,0 +1,31 @@
+# 5.3 Ponytail review (.agents/skills/ponytail-review/SKILL.md) of git diff main...HEAD at c9ff9a2, 2026-11-30 18:45 MST
+# Load assumed: CI runs once per push or pull request on one runner; the scripts scan a handful of small files.
+
+What this change does: it moves the template to OpenSpec 2.2.0 with a new install cutoff, commits the new generated
+"openspec" router skill, and makes the skills check, the pin check and the em-dash check treat that router like the
+other generated skills. It also closes three gaps in the pin check: npm config writes with options (#49), a second or
+unversioned OpenSpec install (#50), and composite actions under .github/actions (#51).
+
+Read: scripts/check-openspec-pin.sh, check-openspec-skills.sh, check-em-dash.sh (full files), the self-tests that drive
+them, .github/workflows/*.yml, AGENTS.md, TEMPLATE_SOURCE.md, the four router files, and the spec deltas.
+Traced: every scanned file goes through the env rule, the config-write rule, and the package-mention loop; each
+mention is either the one valid install (counted, cutoff and run-block checked) or an annotated error. The skills
+check still reads its pin only from ci.yml, so a lone install moved into a composite action fails there with a clear
+annotation (no silent pass).
+
+Must fix: none.
+
+Should fix: none. The mutation pass found five untested conditions (m05, m08, m09, m11, m17); each now has a
+self-test, and the one equivalent condition (a dash-led option value) was removed.
+
+Nice to have:
+1. **Sources row says AGENTS.md sections 1 to 12 are "copied unchanged"** (TEMPLATE_SOURCE.md, Sources table, first row)
+   - What this is: the row records where AGENTS.md came from (openspec-sandbox fd91e3b).
+   - Problem: on main, sections 1, 8 and 12 already differ from that commit (#24, #26), and this change edits the
+     opening paragraph and sections 1, 3 and 7 again. "Copied unchanged" was already stale before this branch.
+   - Fix: a docs-only follow-up that says "adapted since" and lists the changes that edited it. Not part of this
+     change's approved scope, so it is reported, not done here.
+   - If we skip it: a reader comparing the two files sees differences the row says do not exist.
+
+Verdict: Ship.
+Not checked: behavior on a real GitHub runner (CI on the pull request covers it).
