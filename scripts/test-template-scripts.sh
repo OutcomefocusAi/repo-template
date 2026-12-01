@@ -299,6 +299,7 @@ ob_confi_g()     { ob_before 'npm confi -g set min-release-age-exclude=x'; }
 ob_short_set()   { ob_before 'npm -g set min-release-age-exclude=x'; }
 ob_upper_cfg()   { ob_before 'NPM CONFIG SET min-release-age-exclude=x'; }
 ob_set_script()  { ob_before 'npm set-script build "echo hi"'; }
+ob_opt_set_scr() { ob_before 'npm --prefix ./tools set-script build "echo hi"'; }
 ac_dot_dir()     { ac_write .github/actions/.setup/action.yml 'npm config set registry=https://registry.example.invalid/'; }
 pin 1 "check-openspec-pin: npm conf set (abbreviation of config)" check-openspec-pin.sh ob_conf_set "$cfgann" "npm config"
 pin 1 "check-openspec-pin: npm con --location=user set (abbreviation with an option)" check-openspec-pin.sh ob_con_loc "$cfgann" "npm config"
@@ -306,6 +307,7 @@ pin 1 "check-openspec-pin: npm confi -g set (abbreviation with a short option)" 
 pin 1 "check-openspec-pin: npm -g set (short option before set)" check-openspec-pin.sh ob_short_set "$cfgann" "npm config"
 pin 1 "check-openspec-pin: NPM CONFIG SET in capitals" check-openspec-pin.sh ob_upper_cfg "$cfgann" "npm config"
 pin 0 "check-openspec-pin: npm set-script is not npm set" check-openspec-pin.sh ob_set_script
+pin 0 "check-openspec-pin: npm --prefix value set-script is not npm set" check-openspec-pin.sh ob_opt_set_scr
 pin 1 "check-openspec-pin: composite action in a dot-directory runs npm config set" check-openspec-pin.sh ac_dot_dir "::error file=.github/actions/.setup/action.yml,line=7::" "npm config"
 
 PROW='^\| `\.agents\/skills\/ponytail\/`'
