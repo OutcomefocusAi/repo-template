@@ -36,7 +36,7 @@ Every third-party tool the template uses SHALL be pinned to an exact version or 
 - **THEN** CI fails with an annotation naming that file and line
 
 #### Scenario: npm config written by a workflow
-- **WHEN** a workflow or composite action line mentions `npmrc` or runs `npm config set`, `npm config edit`, `npm set` or `pnpm config set`, including with npm options before or after `config` or `c` (for example `npm config --location=user set`, `npm --global config set` or `npm c --location user set`) or before `set` (for example `npm --location=project set`), which could write a user or global npm config that overrides or exempts the cutoff
+- **WHEN** a workflow or composite action line mentions `npmrc` or runs `npm config set`, `npm config edit`, `npm set` or `pnpm config set`, in any letter case, including the abbreviations npm accepts for `config` (`c`, `con`, `conf` and `confi`, for example `npm conf set`) and npm options before or after `config` or an abbreviation (for example `npm config --location=user set`, `npm --global config set`, `npm c --location user set` or `npm confi -g set`) or before `set` (for example `npm --location=project set` or `npm -g set`), which could write a user or global npm config that overrides or exempts the cutoff
 - **THEN** CI fails with an annotation naming that file and line
 
 #### Scenario: npm config only read by a workflow
@@ -52,7 +52,7 @@ Every third-party tool the template uses SHALL be pinned to an exact version or 
 - **THEN** CI fails with an annotation naming the file and line of each install after the first
 
 #### Scenario: Composite action scanned
-- **WHEN** a composite action under `.github/actions/` (at any depth, `action.yml` or `action.yaml`) installs OpenSpec, sets npm config through its environment, or writes npm config
+- **WHEN** a composite action under `.github/actions/` (at any depth, dot-directories such as `.github/actions/.setup/` included, `action.yml` or `action.yaml`) installs OpenSpec, sets npm config through its environment, or writes npm config
 - **THEN** the pin check applies the same rules as for a workflow and its annotations name the action file and line
 
 #### Scenario: Cutoff earlier than the pinned version

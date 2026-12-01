@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Mutation pass for update-template-openspec-2-2-0 (task 5.2). Applies one literal mutant at a time
+# Mutation pass for update-template-openspec-2-2-0 (task 5.2, extended in QA fix round 6.3). Applies one literal mutant at a time
 # to a scratch clone of the repository (with the working tree's scripts copied over), runs
 # scripts/test-template-scripts.sh, and prints KILLED (some self-test fails) or SURVIVED.
-# A replacement that does not match exactly once is an ERROR. Writes only under mktemp.
+# A replacement that does not match exactly once (or the count given as a fifth field) is an ERROR. Writes only under mktemp.
 # Usage: mutants.sh [repo-dir]   (default: the current repository)
 set -uo pipefail
 src=$(git -C "${1:-.}" rev-parse --show-toplevel)
@@ -13,14 +13,14 @@ P, S, D = "scripts/check-openspec-pin.sh", "scripts/check-openspec-skills.sh", "
 M = [
  ("m01 composite action action.yml not scanned", P, " .github/actions/**/action.yml .github/actions/**/action.yaml; do", " .github/actions/**/action.yaml; do"),
  ("m02 composite action action.yaml not scanned", P, " .github/actions/**/action.yml .github/actions/**/action.yaml; do", " .github/actions/**/action.yml; do"),
- ("m03 globstar off (one directory level only)", P, "shopt -s nullglob globstar", "shopt -s nullglob"),
- ("m04 config branch with arguments removed", P, 'cfgw+="|npm([[:space:]]+$tok)*[[:space:]]+(config|c)([[:space:]]+$tok)*[[:space:]]+(set|edit)([[:space:]]|$)"', ":"),
- ("m05 no arguments before config", P, "npm([[:space:]]+$tok)*[[:space:]]+(config|c)", "npm[[:space:]]+(config|c)"),
- ("m06 no arguments after config", P, '(config|c)([[:space:]]+$tok)*[[:space:]]+(set|edit)([[:space:]]|$)"', '(config|c)[[:space:]]+(set|edit)([[:space:]]|$)"'),
+ ("m03 globstar off (one directory level only)", P, "shopt -s nullglob globstar dotglob", "shopt -s nullglob dotglob"),
+ ("m04 config branch with arguments removed", P, 'cfgw+="|npm([[:space:]]+$tok)*[[:space:]]+(c|con|conf|confi|config)([[:space:]]+$tok)*[[:space:]]+(set|edit)([[:space:]]|$)"', ":"),
+ ("m05 no arguments before config", P, "npm([[:space:]]+$tok)*[[:space:]]+(c|con|conf|confi|config)", "npm[[:space:]]+(c|con|conf|confi|config)"),
+ ("m06 no arguments after config", P, '(c|con|conf|confi|config)([[:space:]]+$tok)*[[:space:]]+(set|edit)([[:space:]]|$)"', '(c|con|conf|confi|config)[[:space:]]+(set|edit)([[:space:]]|$)"'),
  ("m07 options-before-set branch removed", P, 'cfgw+="|npm([[:space:]]+-[^[:space:];&|]*([[:space:]]+$tok)?)+[[:space:]]+set([[:space:]]|$)"', ":"),
  ("m08 option value word before set not allowed", P, "([[:space:]]+$tok)?)+", ")+"),
  ("m09 argument tokens may cross shell separators", P, "tok='[^[:space:];&|]+'", "tok='[^[:space:]]+'"),
- ("m11 plain config patterns dropped from the alternatives", P, 'cfgw="npmrc|npm[[:space:]]+(config|c)[[:space:]]+(set|edit)|npm[[:space:]]+set([[:space:]]|$)"', 'cfgw="npmrc"'),
+ ("m11 plain config patterns dropped from the alternatives", P, 'cfgw="npmrc|npm[[:space:]]+(c|con|conf|confi|config)[[:space:]]+(set|edit)|npm[[:space:]]+set([[:space:]]|$)"', 'cfgw="npmrc"'),
  ("m12 unversioned mention not reported as such", P, 'if [[ "${hit#*:}" != *@fission-ai/openspec@* ]]; then', "if false; then"),
  ("m13 mention search case-sensitive", P, "grep -niF '@fission-ai/openspec'", "grep -nF '@fission-ai/openspec'"),
  ("m14 mention search needs @version", P, "grep -niF '@fission-ai/openspec' \"$f\"", "grep -niF '@fission-ai/openspec@' \"$f\""),
@@ -35,6 +35,16 @@ M = [
  ("m23 em-dash router exclusion removed", D, "  ':(exclude,glob).agents/skills/openspec/**' \\\n", ""),
  ("m24 em-dash exclusion widened to openspec*/**", D, ".agents/skills/openspec/**'", ".agents/skills/openspec*/**'"),
  ("m25 em-dash exclusion widened to openspec*", D, ".agents/skills/openspec/**'", ".agents/skills/openspec*'"),
+ ("m26 abbreviation c dropped (both patterns)", P, "(c|con|conf|confi|config)", "(con|conf|confi|config)", 2),
+ ("m27 abbreviation con dropped (both patterns)", P, "(c|con|conf|confi|config)", "(c|conf|confi|config)", 2),
+ ("m28 abbreviation conf dropped (both patterns)", P, "(c|con|conf|confi|config)", "(c|con|confi|config)", 2),
+ ("m29 abbreviation confi dropped (both patterns)", P, "(c|con|conf|confi|config)", "(c|con|conf|config)", 2),
+ ("m30 config branch with arguments back to config|c", P, "npm([[:space:]]+$tok)*[[:space:]]+(c|con|conf|confi|config)", "npm([[:space:]]+$tok)*[[:space:]]+(c|config)"),
+ ("m31 dotglob off (dot-directories skipped)", P, "shopt -s nullglob globstar dotglob", "shopt -s nullglob globstar"),
+ ("m32 config-write search case-sensitive", P, 'grep -niE -e "$cfgw"', 'grep -nE -e "$cfgw"'),
+ ("m33 short options before set not allowed", P, "npm([[:space:]]+-[^[:space:];&|]*", "npm([[:space:]]+--[^[:space:];&|]*"),
+ ("m34 npm set word boundary dropped (plain form)", P, "|npm[[:space:]]+set([[:space:]]|$)\"", "|npm[[:space:]]+set\""),
+ ("m35 npm set word boundary dropped (options form)", P, "([[:space:]]+$tok)?)+[[:space:]]+set([[:space:]]|$)", "([[:space:]]+$tok)?)+[[:space:]]+set"),
 ]
 PY
 count=$(python3 -c "exec(open('$table').read()); print(len(M))")
@@ -46,10 +56,11 @@ for ((i = 0; i < count; i++)); do
   if ! name=$(python3 - "$table" "$i" "$d" <<'PY'
 import sys
 exec(open(sys.argv[1]).read())
-name, f, old, new = M[int(sys.argv[2])]
+name, f, old, new, *n = M[int(sys.argv[2])]
+n = n[0] if n else 1
 p = sys.argv[3] + "/" + f
 s = open(p).read()
-if s.count(old) != 1:
+if s.count(old) != n:
     print(name); sys.exit("pattern found %d times" % s.count(old))
 open(p, "w").write(s.replace(old, new)); print(name)
 PY

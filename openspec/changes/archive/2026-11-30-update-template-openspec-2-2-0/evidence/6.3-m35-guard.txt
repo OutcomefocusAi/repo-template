@@ -1,0 +1,7 @@
+# 6.3 survivor m35 (npm set word boundary dropped in the options form) against the new guard, 2026-11-30 19:30 MST
+$ scripts/test-template-scripts.sh with m35 applied to check-openspec-pin.sh (FAIL lines and summary)
+exit 1
+FAIL check-openspec-pin: npm --prefix value set-script is not npm set (exit 1, expected 0)
+test-template-scripts: 213/214 passed
+$ scripts/test-template-scripts.sh | tail -n1   (unmutated)
+test-template-scripts: 214/214 passed

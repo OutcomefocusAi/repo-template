@@ -26,6 +26,13 @@
 - [x] 5.3 Run the Ponytail review on `git diff main...HEAD`, fix every must-fix finding, and save the review in `evidence/`.
 - [x] 5.4 With every other task checked and the pull request open with green `template-checks` and `project`, archive the change with `openspec archive update-template-openspec-2-2-0` (no `--yes`) as the last commit on the branch, verify `openspec validate --all --strict` passes after archive and the merged specs hold the modified requirements, and rerun the suite on that head.
 
+## 6. QA fix round (PR #53, SHIP-WITH-FIXES at 7bcad53)
+
+- [x] 6.1 Add failing-first self-tests for D1 (`npm conf set`, `npm con --location=user set`, `npm confi -g set`) and D2 (a composite action under `.github/actions/.setup/`), plus guards for `npm -g set`, `NPM CONFIG SET` and `npm set-script`; verify the four D1 and D2 cases fail on the unchanged script, check the aliases against real npm, save `evidence/6.1-failing-self-tests.txt`, and commit as `test(ci): ... (#52)`.
+- [x] 6.2 Add `c|con|conf|confi|config` to both config-write alternatives and `dotglob` to `check-openspec-pin.sh`, update its header and the `TEMPLATE_SOURCE.md` CI paragraph, and verify every self-test passes.
+- [x] 6.3 Extend `evidence/mutants.sh` for the new logic and rerun it; add a guard test, failing on the mutant first, for any survivor (m35: `npm --prefix ./tools set-script`), rerun, and verify every mutant is killed; save `evidence/6.3-mutation-pass-1.txt`, `6.3-m35-guard.txt` and `6.3-mutation-pass-2.txt`.
+- [x] 6.4 Rerun the full local suite with a temporary `HOME` and save `evidence/6.4-local-suite.txt`; update the archived spec deltas, design, proposal and the merged `openspec/specs/supply-chain-security/spec.md` to name the abbreviations and dot-directories, and keep `openspec validate --all --strict` passing.
+
 ## Workflow follow-up
 
 - Open the pull request with `Closes #52`, `Closes #49`, `Closes #50`, `Closes #51`, full-SHA links to the change folder, "Workflow files changed: yes", the requirement and scenario to test map, the approval records and CI links.
