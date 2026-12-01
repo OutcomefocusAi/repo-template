@@ -88,10 +88,10 @@ run_block() { # file line: the install line must be inside a literal `run: |` bl
 # npm config writes: the plain forms, then npm with any arguments before or after config|c (npm
 # option values can be separate words, as in --location user), then npm options before set. The
 # patterns are not anchored at a word start, so pnpm (which writes the same npmrc) matches too.
-tok='[^[:space:];&|]+'; val='[^-[:space:];&|][^[:space:];&|]*'
+tok='[^[:space:];&|]+'
 cfgw="npmrc|npm[[:space:]]+(config|c)[[:space:]]+(set|edit)|npm[[:space:]]+set([[:space:]]|$)"
 cfgw+="|npm([[:space:]]+$tok)*[[:space:]]+(config|c)([[:space:]]+$tok)*[[:space:]]+(set|edit)([[:space:]]|$)"
-cfgw+="|npm([[:space:]]+-[^[:space:];&|]*([[:space:]]+$val)?)+[[:space:]]+set([[:space:]]|$)"
+cfgw+="|npm([[:space:]]+-[^[:space:];&|]*([[:space:]]+$tok)?)+[[:space:]]+set([[:space:]]|$)"
 installs=0; first_install=""
 for f in .github/workflows/*.yml .github/workflows/*.yaml .github/actions/**/action.yml .github/actions/**/action.yaml; do
   while IFS= read -r hit; do
