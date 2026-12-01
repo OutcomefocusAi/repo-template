@@ -277,7 +277,7 @@ ac_pinned()      { ac_write .github/actions/setup-openspec/action.yml "$(grep -m
 ac_clean()       { ac_write .github/actions/hello/action.yml 'echo hello'; }
 pin 1 "check-openspec-pin: composite action action.yml installs OpenSpec without a cutoff" check-openspec-pin.sh ac_install "::error file=.github/actions/setup-openspec/action.yml,line=7::" "$shape"
 pin 1 "check-openspec-pin: nested composite action action.yaml runs npm config set" check-openspec-pin.sh ac_npm_set "::error file=.github/actions/tools/node/action.yaml,line=7::" "npm config"
-pin 1 "check-openspec-pin: composite action sets npm_config_ in its environment" check-openspec-pin.sh ac_env "::error file=.github/actions/env/action.yml,line=2::" "npm config"
+pin 1 "check-openspec-pin: composite action sets npm_config_ in its environment" check-openspec-pin.sh ac_env "::error file=.github/actions/env/action.yml,line=3::" "npm config"
 pin 1 "check-openspec-pin: composite action repeats the pinned install line" check-openspec-pin.sh ac_pinned "::error file=.github/actions/setup-openspec/action.yml,line=7::" "more than one OpenSpec install"
 pin 0 "check-openspec-pin: composite action without OpenSpec or npm config" check-openspec-pin.sh ac_clean
 

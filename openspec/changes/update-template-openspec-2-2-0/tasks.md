@@ -16,8 +16,8 @@
 
 ## 4. Pin check: #49, #50, #51
 
-- [ ] 4.1 In `scripts/test-template-scripts.sh`, add the #49, #50 and #51 cases of design.md decision 7 (including the read-only guards) and let `pin()` diff and clean `.github/actions`. Run against the unchanged script, verify the new cases fail, save the output in `evidence/4.1-failing-self-tests.txt`, and commit as `test(ci): ... (#52)`.
-- [ ] 4.2 Implement design.md decisions 4 to 6 in `scripts/check-openspec-pin.sh` and its header, update the `TEMPLATE_SOURCE.md` CI paragraph, and verify every self-test passes and `check-openspec-pin.sh` passes on the repository.
+- [x] 4.1 In `scripts/test-template-scripts.sh`, add the #49, #50 and #51 cases of design.md decision 7 (including the read-only guards) and let `pin()` diff and clean `.github/actions`. Run against the unchanged script, verify the new cases fail, save the output in `evidence/4.1-failing-self-tests.txt`, and commit as `test(ci): ... (#52)`.
+- [x] 4.2 Implement design.md decisions 4 to 6 in `scripts/check-openspec-pin.sh` and its header, update the `TEMPLATE_SOURCE.md` CI paragraph, and verify every self-test passes and `check-openspec-pin.sh` passes on the repository.
 
 ## 5. Verification and archive
 
