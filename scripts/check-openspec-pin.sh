@@ -4,7 +4,8 @@
 #     .agents/skills/openspec-*/SKILL.md, where the pinned version writes one (2.1.x and 2.2.x write
 #     none): at most one per skill, and on every skill or on none
 #   - the @fission-ai/openspec@<version> install line in the scanned files: .github/workflows/*.yml
-#     and *.yaml, and composite actions .github/actions/**/action.yml and action.yaml
+#     and *.yaml, and composite actions .github/actions/**/action.yml and action.yaml at any depth,
+#     dot-directories and dot-files included
 #   - the OpenSpec rows of the Sources and Tool pins tables in TEMPLATE_SOURCE.md
 # The CI install pin is the reference; each record that differs gets its own error.
 # The scanned files must hold exactly one install line, and it must be exactly
@@ -17,15 +18,18 @@
 # Any other line naming @fission-ai/openspec (any letter case: a second install by npm, npx, yarn
 # or pnpm, versioned or not, or a comment) fails. No scanned file may set npm config through the
 # environment (npm_config_* / NPM_CONFIG_*) or write it (npmrc, npm or pnpm config set or edit, npm
-# set, with npm options before or after config|c or before set), and the install line must sit in
-# a literal `run: |` block, not continued from the line before with a trailing backslash.
+# set, with npm options before or after config or its abbreviations c, con, conf and confi, or
+# before set; any letter case), and the install line must sit in a literal `run: |` block, not
+# continued from the line before with a trailing backslash.
 # The generated-skills check (check-openspec-skills.sh) is what ties the skill content to the pin.
 # Usage: scripts/check-openspec-pin.sh
 # Backticks in the patterns below are literal Markdown, not command substitution.
 # shellcheck disable=SC2016
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-shopt -s nullglob globstar
+# dotglob: ** and * also match dot-directories and dot-files, so .github/actions/.setup/action.yml
+# is scanned too (bash globstar skips them otherwise).
+shopt -s nullglob globstar dotglob
 
 fail=0
 err() { echo "::error file=$1,line=$2::$3"; fail=1; }
@@ -85,12 +89,13 @@ run_block() { # file line: the install line must be inside a literal `run: |` bl
   done
   err "$f" "$n" "the OpenSpec install line must be inside a literal run: | block (not a folded run: > block or another key's block), so no other line joins the command"
 }
-# npm config writes: the plain forms, then npm with any arguments before or after config|c (npm
-# option values can be separate words, as in --location user), then npm options before set. The
+# npm config writes: the plain forms, then npm with any arguments before or after config or one of
+# the abbreviations npm accepts for it, c, con, conf and confi (npm 11 rejects co; npm option values
+# can be separate words, as in --location user), then npm options before set. The
 # patterns are not anchored at a word start, so pnpm (which writes the same npmrc) matches too.
 tok='[^[:space:];&|]+'
-cfgw="npmrc|npm[[:space:]]+(config|c)[[:space:]]+(set|edit)|npm[[:space:]]+set([[:space:]]|$)"
-cfgw+="|npm([[:space:]]+$tok)*[[:space:]]+(config|c)([[:space:]]+$tok)*[[:space:]]+(set|edit)([[:space:]]|$)"
+cfgw="npmrc|npm[[:space:]]+(c|con|conf|confi|config)[[:space:]]+(set|edit)|npm[[:space:]]+set([[:space:]]|$)"
+cfgw+="|npm([[:space:]]+$tok)*[[:space:]]+(c|con|conf|confi|config)([[:space:]]+$tok)*[[:space:]]+(set|edit)([[:space:]]|$)"
 cfgw+="|npm([[:space:]]+-[^[:space:];&|]*([[:space:]]+$tok)?)+[[:space:]]+set([[:space:]]|$)"
 installs=0; first_install=""
 for f in .github/workflows/*.yml .github/workflows/*.yaml .github/actions/**/action.yml .github/actions/**/action.yaml; do
