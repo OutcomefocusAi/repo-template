@@ -17,7 +17,7 @@ M = [
  ("m04 config branch with arguments removed", P, 'cfgw+="|npm([[:space:]]+$tok)*[[:space:]]+(config|c)([[:space:]]+$tok)*[[:space:]]+(set|edit)([[:space:]]|$)"', ":"),
  ("m05 no arguments before config", P, "npm([[:space:]]+$tok)*[[:space:]]+(config|c)", "npm[[:space:]]+(config|c)"),
  ("m06 no arguments after config", P, '(config|c)([[:space:]]+$tok)*[[:space:]]+(set|edit)([[:space:]]|$)"', '(config|c)[[:space:]]+(set|edit)([[:space:]]|$)"'),
- ("m07 options-before-set branch removed", P, 'cfgw+="|npm([[:space:]]+-[^[:space:];&|]*([[:space:]]+$val)?)+[[:space:]]+set([[:space:]]|$)"', ":"),
+ ("m07 options-before-set branch removed", P, 'cfgw+="|npm([[:space:]]+-[^[:space:];&|]*([[:space:]]+$tok)?)+[[:space:]]+set([[:space:]]|$)"', ":"),
  ("m08 option value word before set not allowed", P, "([[:space:]]+$tok)?)+", ")+"),
  ("m09 argument tokens may cross shell separators", P, "tok='[^[:space:];&|]+'", "tok='[^[:space:]]+'"),
  ("m11 plain config patterns dropped from the alternatives", P, 'cfgw="npmrc|npm[[:space:]]+(config|c)[[:space:]]+(set|edit)|npm[[:space:]]+set([[:space:]]|$)"', 'cfgw="npmrc"'),
