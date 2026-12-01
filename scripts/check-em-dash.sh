@@ -7,6 +7,7 @@ cd "$(git rev-parse --show-toplevel)"
 
 em_dash=$'\u2014'
 if matches=$(git grep --untracked -n -I -F -e "$em_dash" -- . \
+  ':(exclude,glob).agents/skills/openspec/**' \
   ':(exclude,glob).agents/skills/openspec-*/**' \
   ':(exclude,glob).agents/skills/ponytail*/SKILL.md' \
   ':(exclude,glob).agents/skills/ponytail*/LICENSE' \

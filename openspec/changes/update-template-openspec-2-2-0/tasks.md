@@ -11,8 +11,8 @@
 
 ## 3. Router coverage
 
-- [ ] 3.1 In `scripts/test-template-scripts.sh`, copy `openspec` into the stub reference and add the router, look-alike and hint cases of design.md decision 7 for `check-openspec-skills.sh`, the em-dash router and look-alike cases, and the pin-check router stamp and Sources row label cases. Run against the unchanged scripts, verify the new cases fail, save the output and counts in `evidence/3.1-failing-self-tests.txt`, and commit as `test(ci): ... (#52)`.
-- [ ] 3.2 Implement design.md decisions 1 to 3 in `scripts/check-openspec-skills.sh`, `scripts/check-openspec-pin.sh` and `scripts/check-em-dash.sh`, change the `TEMPLATE_SOURCE.md` Sources row label and the CI paragraph, and update `AGENTS.md` (opening paragraph, section 1 router note, section 3 item 4, section 7). Verify every self-test passes, `check-openspec-skills.sh` with OpenSpec 2.2.0 reports 11 files match, and a scratch edit and a scratch delete of the router fail it.
+- [x] 3.1 In `scripts/test-template-scripts.sh`, copy `openspec` into the stub reference and add the router, look-alike and hint cases of design.md decision 7 for `check-openspec-skills.sh`, the em-dash router and look-alike cases, and the pin-check router stamp and Sources row label cases. Run against the unchanged scripts, verify the new cases fail, save the output and counts in `evidence/3.1-failing-self-tests.txt`, and commit as `test(ci): ... (#52)`.
+- [x] 3.2 Implement design.md decisions 1 to 3 in `scripts/check-openspec-skills.sh`, `scripts/check-openspec-pin.sh` and `scripts/check-em-dash.sh`, change the `TEMPLATE_SOURCE.md` Sources row label and the CI paragraph, and update `AGENTS.md` (opening paragraph, section 1 router note, section 3 item 4, section 7). Verify every self-test passes, `check-openspec-skills.sh` with OpenSpec 2.2.0 reports 11 files match, and a scratch edit and a scratch delete of the router fail it.
 
 ## 4. Pin check: #49, #50, #51
 

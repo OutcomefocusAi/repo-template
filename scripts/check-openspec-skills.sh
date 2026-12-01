@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Fails unless the OpenSpec-generated skill files in this checkout are exactly what the
 # OpenSpec version pinned in .github/workflows/ci.yml generates:
-#   .agents/skills/.openspec-target and every file under .agents/skills/openspec-*/
+#   .agents/skills/.openspec-target and every file under .agents/skills/openspec/ (the router
+#   skill, 2.2 or later) and .agents/skills/openspec-*/
 # The reference comes from `openspec init --scope project --tools agents --profile core` run in a temporary
 # directory with a temporary OpenSpec config and a temporary HOME, so this checkout, the user's
 # global OpenSpec config and their home directory (where 2.1.x installs unscoped skills) are
@@ -59,7 +60,7 @@ if ! (cd "$tmp/ref" && git init -q && run_openspec init --scope project --tools 
 fi
 list() { # print the generated-skill files under the current directory, sorted
   local p
-  for p in .agents/skills/.openspec-target .agents/skills/openspec-*; do
+  for p in .agents/skills/.openspec-target .agents/skills/openspec .agents/skills/openspec-*; do
     if [ -d "$p" ] && [ ! -L "$p" ]; then find "$p" \( -type f -o -type l \) -print; elif [ -e "$p" ] || [ -L "$p" ]; then echo "$p"; fi
   done | LC_ALL=C sort
 }
@@ -100,9 +101,9 @@ done < <(LC_ALL=C comm -23 "$tmp/ref.txt" "$tmp/work.txt")
 while IFS= read -r f; do
   drift=$((drift + 1))
   if untracked "$f"; then
-    err "$f" 1 "untracked: OpenSpec $pin does not generate this file and it is not committed. Fix: delete it, or keep a custom skill under a name that does not start with 'openspec-'"
+    err "$f" 1 "untracked: OpenSpec $pin does not generate this file and it is not committed. Fix: delete it, or keep a custom skill under a name other than 'openspec' that does not start with 'openspec-'"
   else
-    err "$f" 1 "extra: OpenSpec $pin does not generate this file. Fix: delete it, or keep a custom skill under a name that does not start with 'openspec-'"
+    err "$f" 1 "extra: OpenSpec $pin does not generate this file. Fix: delete it, or keep a custom skill under a name other than 'openspec' that does not start with 'openspec-'"
   fi
 done < <(LC_ALL=C comm -13 "$tmp/ref.txt" "$tmp/work.txt")
 while IFS= read -r f; do

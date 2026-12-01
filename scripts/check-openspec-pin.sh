@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Fails unless every record of the pinned OpenSpec version names the same exact version:
-#   - the generatedBy stamp in each .agents/skills/openspec-*/SKILL.md, where the pinned version
-#     writes one (2.1.x writes none): at most one per skill, and on every skill or on none
+#   - the generatedBy stamp in .agents/skills/openspec/SKILL.md (the router, 2.2 or later) and each
+#     .agents/skills/openspec-*/SKILL.md, where the pinned version writes one (2.1.x and 2.2.x write
+#     none): at most one per skill, and on every skill or on none
 #   - each @fission-ai/openspec@<version> install line in .github/workflows/*.yml and *.yaml
 #   - the OpenSpec rows of the Sources and Tool pins tables in TEMPLATE_SOURCE.md
 # The CI install pin is the reference; each record that differs gets its own error.
@@ -41,8 +42,11 @@ one_match() { # file pattern description; sets hit to the single "line:text" mat
   if [ "$n" -ne 1 ]; then err "$1" 1 "expected exactly one $3, found $n"; return 1; fi
 }
 
-skills=(.agents/skills/openspec-*/SKILL.md)
-[ "${#skills[@]}" -gt 0 ] || err .agents/skills 1 "no .agents/skills/openspec-*/SKILL.md found"
+skills=()
+for f in .agents/skills/openspec/SKILL.md .agents/skills/openspec-*/SKILL.md; do
+  if [ -f "$f" ]; then skills+=("$f"); fi
+done
+[ "${#skills[@]}" -gt 0 ] || err .agents/skills 1 "no .agents/skills/openspec/SKILL.md or .agents/skills/openspec-*/SKILL.md found"
 stamped=""; first=""
 for f in "${skills[@]}"; do
   hit=$(grep -nE -e '^[[:space:]]+generatedBy:' -- "$f" || true)
@@ -113,7 +117,7 @@ t=TEMPLATE_SOURCE.md
 if [ ! -f "$t" ]; then
   err "$t" 1 "$t not found"
 else
-  if one_match "$t" '^\| `\.agents/skills/openspec-\*/` \|' "Sources row for .agents/skills/openspec-*/"; then
+  if one_match "$t" '^\| `\.agents/skills/openspec/` and `\.agents/skills/openspec-\*/` \|' "Sources row for .agents/skills/openspec/ and .agents/skills/openspec-*/"; then
     record "$t" "${hit%%:*}" "$(sed -nE 's/.*`@fission-ai\/openspec` ([^ ,]*).*/\1/p' <<<"$hit")"
   fi
   if one_match "$t" '^\| @fission-ai/openspec \|' "Tool pins row for @fission-ai/openspec"; then

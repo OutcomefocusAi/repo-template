@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for every AI agent and tool working in this repository. This file is the single source of truth for how work is done here. Other instruction files written for this repository (such as `CLAUDE.md`) only point to this file and add no rules of their own. Vendored Ponytail skills (`.agents/skills/ponytail*/`) and OpenSpec-generated skills (`.agents/skills/openspec-*/`) are not edited here and may word things differently; where they disagree with this file, this file wins (see section 3).
+Instructions for every AI agent and tool working in this repository. This file is the single source of truth for how work is done here. Other instruction files written for this repository (such as `CLAUDE.md`) only point to this file and add no rules of their own. Vendored Ponytail skills (`.agents/skills/ponytail*/`) and OpenSpec-generated skills (`.agents/skills/openspec/` and `.agents/skills/openspec-*/`) are not edited here and may word things differently; where they disagree with this file, this file wins (see section 3).
 
 As the repository-level source of truth, this file is also the template carried into every new OutcomefocusAi repository: copy it, then adjust the owner, the paths, and anything else specific to that repository.
 
@@ -15,6 +15,8 @@ Every non-trivial change goes through OpenSpec before any implementation code is
 **Non-trivial (needs OpenSpec):** anything that changes behavior, dependencies, interfaces, configuration, CI, or agent rules (except edits to this file under the docs waiver in section 9). When unsure, treat it as non-trivial.
 
 **Docs-only (owner's docs waiver, section 9):** documentation changes that add no capability and change no code, configuration, or runtime behavior skip the OpenSpec proposal but keep full traceability (section 8), independent QA, and the owner's OK before merge.
+
+The generated router skill (`.agents/skills/openspec/SKILL.md`) may pick the skill for a step or run several steps in order. Every step, stop and owner approval below still applies when it does.
 
 Steps, in order:
 
@@ -42,7 +44,7 @@ When rules conflict, the higher item in this order of authority wins:
 1. The owner's explicit instructions, given as defined in section 1. If one differs from the approved spec or tasks, stop. Record his exact words, or "option selected by <owner>" with the full option text (section 1), with where and when, in the proposal's Approval record; for a docs-only change under section 9, which has no proposal, record it in the pull request description. Change only the parts of the artifacts his instruction covers, run `openspec validate <change> --strict` when there is an OpenSpec change, and get his OK on the updated artifacts before apply continues.
 2. The approved OpenSpec spec and tasks for the change in progress.
 3. The testing standard (section 4), the non-negotiables (section 5), the engineering standards (section 6), and the conventions in sections 8 to 12.
-4. Vendored Ponytail skills (`.agents/skills/ponytail*/`) and OpenSpec-generated skills (`.agents/skills/openspec-*/`). These are never edited; where they differ from anything above, the item above wins.
+4. Vendored Ponytail skills (`.agents/skills/ponytail*/`) and OpenSpec-generated skills (`.agents/skills/openspec/` and `.agents/skills/openspec-*/`). These are never edited; where they differ from anything above, the item above wins.
 
 Scope trimming: Ponytail's "does it need to exist?" question is used only while drafting or revising a proposal, and anything left out is recorded in the proposal. During apply, never silently drop, shrink, or defer approved scope. If an approved requirement or task looks unnecessary, either implement it or stop and raise it so the proposal can be updated and re-approved.
 
@@ -81,7 +83,7 @@ Making code smaller never removes or weakens:
 
 ## 7. Writing style
 
-Do not use em dashes in anything you write or edit by hand in this repository. Use commas, colons, parentheses, or separate sentences instead. Generated files (`.agents/skills/openspec-*`, refreshed by `openspec update`) and vendored files (`.agents/skills/ponytail*/SKILL.md` and `LICENSE`) stay exactly as their tool or upstream produced them.
+Do not use em dashes in anything you write or edit by hand in this repository. Use commas, colons, parentheses, or separate sentences instead. Generated files (`.agents/skills/openspec/` and `.agents/skills/openspec-*`, refreshed by `openspec update`) and vendored files (`.agents/skills/ponytail*/SKILL.md` and `LICENSE`) stay exactly as their tool or upstream produced them.
 
 ## 8. Traceability
 

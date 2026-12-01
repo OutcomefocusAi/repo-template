@@ -1,0 +1,22 @@
+# 3.2 router coverage with OpenSpec 2.2.0 (OPENSPEC_CMD=prefix install of 2.2.0), 2026-11-30 18:28 MST
+$ scripts/check-openspec-skills.sh
+check-openspec-skills: 11 generated file(s) match OpenSpec 2.2.0
+exit 0
+$ echo "local edit" >> .agents/skills/openspec/SKILL.md; scripts/check-openspec-skills.sh
+::error file=.agents/skills/openspec/SKILL.md,line=1::edited: differs from what OpenSpec 2.2.0 generates. Fix: run 'npx -y @fission-ai/openspec@2.2.0 update' and commit the result, or revert the hand edit with 'git checkout -- .agents/skills/openspec/SKILL.md'
+check-openspec-skills: 1 file(s) drifted from what OpenSpec 2.2.0 generates (11 generated file(s) expected)
+exit 1
+$ rm -r .agents/skills/openspec; scripts/check-openspec-skills.sh
+::error file=.agents/skills/openspec/SKILL.md,line=1::missing: OpenSpec 2.2.0 generates this file but it is not in the checkout. Fix: run 'npx -y @fission-ai/openspec@2.2.0 init --scope project --tools agents --profile core' and commit the result, or restore it with 'git checkout -- .agents/skills/openspec/SKILL.md'
+::error file=.agents/skills/openspec/references/answers.md,line=1::missing: OpenSpec 2.2.0 generates this file but it is not in the checkout. Fix: run 'npx -y @fission-ai/openspec@2.2.0 init --scope project --tools agents --profile core' and commit the result, or restore it with 'git checkout -- .agents/skills/openspec/references/answers.md'
+::error file=.agents/skills/openspec/references/where-things-stand.md,line=1::missing: OpenSpec 2.2.0 generates this file but it is not in the checkout. Fix: run 'npx -y @fission-ai/openspec@2.2.0 init --scope project --tools agents --profile core' and commit the result, or restore it with 'git checkout -- .agents/skills/openspec/references/where-things-stand.md'
+::error file=.agents/skills/openspec/references/without-skills.md,line=1::missing: OpenSpec 2.2.0 generates this file but it is not in the checkout. Fix: run 'npx -y @fission-ai/openspec@2.2.0 init --scope project --tools agents --profile core' and commit the result, or restore it with 'git checkout -- .agents/skills/openspec/references/without-skills.md'
+check-openspec-skills: 4 file(s) drifted from what OpenSpec 2.2.0 generates (11 generated file(s) expected)
+exit 1
+$ git status --short .agents (after restore)
+$ scripts/check-openspec-pin.sh
+check-openspec-pin: 3 records agree on 2.2.0
+$ scripts/check-em-dash.sh
+check-em-dash: no em dashes in hand-written files
+$ scripts/test-template-scripts.sh | tail -n1
+test-template-scripts: 181/181 passed
