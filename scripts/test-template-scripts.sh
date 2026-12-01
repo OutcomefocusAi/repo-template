@@ -94,7 +94,7 @@ pin() { # expected-exit description script fixture-function [text the output mus
   local want=$1 name=$2 script=$3 fixture=$4 got why="" t; shift 4
   total=$((total + 1))
   in_repo "$fixture"
-  if git -C "$repo" diff --quiet -- .agents TEMPLATE_SOURCE.md .github/workflows; then
+  if git -C "$repo" diff --quiet -- .agents TEMPLATE_SOURCE.md .github/workflows .github/actions; then
     why="fixture $fixture changed nothing"
   else
     in_repo "scripts/$script" >"$scratch/out" 2>&1; got=$?
@@ -104,6 +104,8 @@ pin() { # expected-exit description script fixture-function [text the output mus
   if [ -z "$why" ]; then echo "ok   $name"; else
     echo "FAIL $name ($why)"; sed 's/^/     /' "$scratch/out"; fails=$((fails + 1)); fi
   git -C "$repo" checkout -q -- .agents TEMPLATE_SOURCE.md .github/workflows
+  # Composite action fixtures (#51) are new intent-to-add files; drop them.
+  git -C "$repo" rm -r -q -f --cached .github/actions >/dev/null 2>&1; rm -rf "$repo/.github/actions"
 }
 V='[0-9]+\.[0-9]+\.[0-9]+'
 os_all_other()   { sed -Ei "s/(generatedBy: \")$V/\10.0.1/" .agents/skills/openspec/SKILL.md .agents/skills/openspec-*/SKILL.md; sed -Ei "s/(@fission-ai\/openspec@)$V/\10.0.1/" .github/workflows/ci.yml
@@ -229,6 +231,55 @@ pin 1 "check-openspec-pin: empty cutoff" check-openspec-pin.sh ob_empty "$ann" "
 pin 1 "check-openspec-pin: cutoff in the right shape but not a real time (npm would ignore it)" check-openspec-pin.sh ob_bad_date "$ann" "$realt"
 pin 1 "check-openspec-pin: cutoff in the future (no effective cutoff)" check-openspec-pin.sh ob_future "$ann" "later than now"
 pin 1 "check-openspec-pin: year-0000 cutoff (npm ignores it)" check-openspec-pin.sh ob_year_zero "$ann" "earlier than 2020-01-01T00:00:00Z"
+# #49: npm config writes with npm options before or after config|c, or before set. A line that
+# only reads npm config still passes.
+cfgann="::error file=.github/workflows/ci.yml,line=$ciline::"
+ob_cfg_loc()     { ob_before 'npm config --location=user set min-release-age-exclude=x'; }
+ob_cfg_global()  { ob_before 'npm --global config set min-release-age-exclude=x'; }
+ob_c_value()     { ob_before 'npm c --location user set min-release-age-exclude=x'; }
+ob_set_opt()     { ob_before 'npm --location=project set min-release-age-exclude=x'; }
+ob_edit_opt()    { ob_before 'npm config --global edit'; }
+ob_pnpm_set()    { ob_before 'pnpm config set min-release-age-exclude x'; }
+ob_cfg_get()     { ob_before 'npm config get registry'; }
+ob_cfg_list()    { ob_before 'npm config list --json'; }
+pin 1 "check-openspec-pin: npm config --location=user set (option after config)" check-openspec-pin.sh ob_cfg_loc "$cfgann" "npm config"
+pin 1 "check-openspec-pin: npm --global config set (option before config)" check-openspec-pin.sh ob_cfg_global "$cfgann" "npm config"
+pin 1 "check-openspec-pin: npm c --location user set (alias, option with a separate value)" check-openspec-pin.sh ob_c_value "$cfgann" "npm config"
+pin 1 "check-openspec-pin: npm --location=project set (option before set)" check-openspec-pin.sh ob_set_opt "$cfgann" "npm config"
+pin 1 "check-openspec-pin: npm config --global edit" check-openspec-pin.sh ob_edit_opt "$cfgann" "npm config"
+pin 1 "check-openspec-pin: pnpm config set (writes the same npmrc)" check-openspec-pin.sh ob_pnpm_set "$cfgann" "npm config"
+pin 0 "check-openspec-pin: npm config get only reads config" check-openspec-pin.sh ob_cfg_get
+pin 0 "check-openspec-pin: npm config list only reads config" check-openspec-pin.sh ob_cfg_list
+# #50: every line naming @fission-ai/openspec must be the single pinned install line.
+ob_after()       { sed -Ei "s%^([[:space:]]*)(npm install .*@fission-ai/openspec@.*)\$%\1\2\n\1$1%" .github/workflows/ci.yml; }
+ob_unpinned()    { ob_after 'npm install --global @fission-ai/openspec'; }
+ob_npx()         { ob_after 'npx -y @fission-ai/openspec validate --all'; }
+ob_yarn()        { ob_after 'yarn global add @fission-ai/openspec'; }
+ob_pnpm_add()    { ob_after 'pnpm add -g @fission-ai/openspec'; }
+ob_mention()     { ob_after '# see @fission-ai/openspec for the CLI'; }
+ob_upper()       { ob_after 'npm install --global @Fission-AI/OpenSpec'; }
+ob_dup()         { sed -Ei '/@fission-ai\/openspec@/p' .github/workflows/ci.yml; }
+nextann=".github/workflows/ci.yml,line=$((ciline + 1))::"
+single="single pinned install line"
+pin 1 "check-openspec-pin: unversioned npm install after the pinned one" check-openspec-pin.sh ob_unpinned "$nextann" "$single"
+pin 1 "check-openspec-pin: npx @fission-ai/openspec after the pinned install" check-openspec-pin.sh ob_npx "$nextann" "$single"
+pin 1 "check-openspec-pin: yarn global add @fission-ai/openspec" check-openspec-pin.sh ob_yarn "$nextann" "$single"
+pin 1 "check-openspec-pin: pnpm add -g @fission-ai/openspec" check-openspec-pin.sh ob_pnpm_add "$nextann" "$single"
+pin 1 "check-openspec-pin: comment naming @fission-ai/openspec" check-openspec-pin.sh ob_mention "$nextann" "$single"
+pin 1 "check-openspec-pin: install in another letter case" check-openspec-pin.sh ob_upper "$nextann" "$single"
+pin 1 "check-openspec-pin: the exact pinned install line twice" check-openspec-pin.sh ob_dup "$nextann" "more than one OpenSpec install"
+# #51: composite actions under .github/actions (any depth, action.yml or action.yaml) are scanned.
+ac_write()       { mkdir -p "$(dirname "$1")"; printf 'name: x\nruns:\n  using: composite\n  steps:\n    - shell: bash\n      run: |\n        %s\n' "$2" > "$1"; git add -N "$1"; }
+ac_install()     { ac_write .github/actions/setup-openspec/action.yml "npm install --global --no-fund --no-audit @fission-ai/openspec@$opin"; }
+ac_npm_set()     { ac_write .github/actions/tools/node/action.yaml 'npm config set min-release-age-exclude x'; }
+ac_env()         { ac_write .github/actions/env/action.yml 'echo ok'; sed -Ei 's/^runs:$/env:\n  npm_config_min_release_age_exclude: x\nruns:/' .github/actions/env/action.yml; }
+ac_pinned()      { ac_write .github/actions/setup-openspec/action.yml "$(grep -m1 '@fission-ai/openspec@' .github/workflows/ci.yml | sed -E 's/^[[:space:]]+//')"; }
+ac_clean()       { ac_write .github/actions/hello/action.yml 'echo hello'; }
+pin 1 "check-openspec-pin: composite action action.yml installs OpenSpec without a cutoff" check-openspec-pin.sh ac_install "::error file=.github/actions/setup-openspec/action.yml,line=7::" "$shape"
+pin 1 "check-openspec-pin: nested composite action action.yaml runs npm config set" check-openspec-pin.sh ac_npm_set "::error file=.github/actions/tools/node/action.yaml,line=7::" "npm config"
+pin 1 "check-openspec-pin: composite action sets npm_config_ in its environment" check-openspec-pin.sh ac_env "::error file=.github/actions/env/action.yml,line=2::" "npm config"
+pin 1 "check-openspec-pin: composite action repeats the pinned install line" check-openspec-pin.sh ac_pinned "::error file=.github/actions/setup-openspec/action.yml,line=7::" "more than one OpenSpec install"
+pin 0 "check-openspec-pin: composite action without OpenSpec or npm config" check-openspec-pin.sh ac_clean
 
 PROW='^\| `\.agents\/skills\/ponytail\/`'
 alt=0123456789abcdef0123456789abcdef01234567

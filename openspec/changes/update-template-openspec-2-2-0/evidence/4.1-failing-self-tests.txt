@@ -1,0 +1,21 @@
+# 4.1 new #49, #50, #51 self-tests against the unchanged check-openspec-pin.sh at cad39be, 2026-11-30 18:29 MST
+# pnpm config set and the read-only guards already pass: the old pattern matches 'npm config set' inside 'pnpm config set'.
+$ scripts/test-template-scripts.sh (FAIL lines and summary)
+exit 1
+FAIL check-openspec-pin: npm config --location=user set (option after config) (exit 0, expected 1)
+FAIL check-openspec-pin: npm --global config set (option before config) (exit 0, expected 1)
+FAIL check-openspec-pin: npm c --location user set (alias, option with a separate value) (exit 0, expected 1)
+FAIL check-openspec-pin: npm --location=project set (option before set) (exit 0, expected 1)
+FAIL check-openspec-pin: npm config --global edit (exit 0, expected 1)
+FAIL check-openspec-pin: unversioned npm install after the pinned one (exit 0, expected 1)
+FAIL check-openspec-pin: npx @fission-ai/openspec after the pinned install (exit 0, expected 1)
+FAIL check-openspec-pin: yarn global add @fission-ai/openspec (exit 0, expected 1)
+FAIL check-openspec-pin: pnpm add -g @fission-ai/openspec (exit 0, expected 1)
+FAIL check-openspec-pin: comment naming @fission-ai/openspec (exit 0, expected 1)
+FAIL check-openspec-pin: install in another letter case (exit 0, expected 1)
+FAIL check-openspec-pin: the exact pinned install line twice (exit 0, expected 1)
+FAIL check-openspec-pin: composite action action.yml installs OpenSpec without a cutoff (exit 0, expected 1)
+FAIL check-openspec-pin: nested composite action action.yaml runs npm config set (exit 0, expected 1)
+FAIL check-openspec-pin: composite action sets npm_config_ in its environment (exit 0, expected 1)
+FAIL check-openspec-pin: composite action repeats the pinned install line (exit 0, expected 1)
+test-template-scripts: 185/201 passed
