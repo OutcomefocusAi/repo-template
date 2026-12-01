@@ -79,6 +79,17 @@ expect 1 "check-workflows: missing concurrency" in_repo scripts/check-workflows.
 # Each fixture edits the committed copies in the scratch repository and is undone after its case.
 mkdir -p "$repo/.agents"; cp -R "$root/.agents/skills" "$repo/.agents/"; cp "$root/TEMPLATE_SOURCE.md" "$repo/"
 git -C "$repo" add .agents TEMPLATE_SOURCE.md .github/workflows; git -C "$repo" commit -q -m "chore: pin records (#1)"
+# check-em-dash skips the generated router folder (#52), and only that folder: a look-alike
+# hand-written path next to it is still checked. Each case writes one file, runs, and restores.
+em_in() { # file: put an em dash in it, run the check, restore the tree
+  mkdir -p "$(dirname "$1")"; printf 'generated \xe2\x80\x94 text\n' >> "$1"
+  scripts/check-em-dash.sh; local r=$?
+  git checkout -q -- .agents; git clean -fdq -- .agents; return $r
+}
+expect 0 "check-em-dash: em dash in a generated router reference file" in_repo em_in .agents/skills/openspec/references/answers.md
+expect 0 "check-em-dash: em dash in the generated router SKILL.md" in_repo em_in .agents/skills/openspec/SKILL.md
+expect 1 "check-em-dash: em dash in a look-alike file next to the router folder" in_repo em_in .agents/skills/openspec.md
+expect 1 "check-em-dash: em dash in a custom skill whose name starts with openspec" in_repo em_in .agents/skills/openspecs/SKILL.md
 pin() { # expected-exit description script fixture-function [text the output must contain...]
   local want=$1 name=$2 script=$3 fixture=$4 got why="" t; shift 4
   total=$((total + 1))
@@ -95,26 +106,32 @@ pin() { # expected-exit description script fixture-function [text the output mus
   git -C "$repo" checkout -q -- .agents TEMPLATE_SOURCE.md .github/workflows
 }
 V='[0-9]+\.[0-9]+\.[0-9]+'
-os_all_other()   { sed -Ei "s/(generatedBy: \")$V/\10.0.1/" .agents/skills/openspec-*/SKILL.md; sed -Ei "s/(@fission-ai\/openspec@)$V/\10.0.1/" .github/workflows/ci.yml
+os_all_other()   { sed -Ei "s/(generatedBy: \")$V/\10.0.1/" .agents/skills/openspec/SKILL.md .agents/skills/openspec-*/SKILL.md; sed -Ei "s/(@fission-ai\/openspec@)$V/\10.0.1/" .github/workflows/ci.yml
                    sed -Ei "s/(\`@fission-ai\/openspec\` )$V/\10.0.1/; s/^(\| @fission-ai\/openspec \| )$V/\10.0.1/" TEMPLATE_SOURCE.md; }
 os_toolpins()    { sed -Ei "s/^(\| @fission-ai\/openspec \| )$V/\10.0.1/" TEMPLATE_SOURCE.md; }
 os_sources()     { sed -Ei "s/(\`@fission-ai\/openspec\` )$V/\10.0.1/" TEMPLATE_SOURCE.md; }
 # Stamp fixtures first strip every generatedBy line, then add the stamps the case needs, so they
-# work whether the pinned version writes stamps (2.0.x) or not (2.1.x).
+# work whether the pinned version writes stamps (2.0.x) or not (2.1.x, 2.2.x). The generated skills
+# are the openspec router (2.2.x) and the openspec-* workflow skills.
 opin=$(sed -nE 's/.*@fission-ai\/openspec@([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' "$root/.github/workflows/ci.yml" | head -n1)
-st_strip()       { sed -Ei '/^[[:space:]]+generatedBy:/d' .agents/skills/openspec-*/SKILL.md; }
+st_strip()       { sed -Ei '/^[[:space:]]+generatedBy:/d' .agents/skills/openspec/SKILL.md .agents/skills/openspec-*/SKILL.md; }
 st_add()         { sed -Ei "s/^(  author: [^ ]+)$/\1\n  generatedBy: \"$1\"/" "${@:2}"; } # version file...
-os_stamp()       { st_strip; st_add "$opin" .agents/skills/openspec-*/SKILL.md; st_add 0.0.1 .agents/skills/openspec-propose/SKILL.md
+os_stamp()       { st_strip; st_add "$opin" .agents/skills/openspec/SKILL.md .agents/skills/openspec-*/SKILL.md; st_add 0.0.1 .agents/skills/openspec-propose/SKILL.md
                    sed -Ei "0,/generatedBy: \"$opin\"/{/generatedBy: \"$opin\"/d}" .agents/skills/openspec-propose/SKILL.md; }
 os_ci_third()    { os_toolpins; sed -Ei "s/(@fission-ai\/openspec@)$V/\10.0.2/" .github/workflows/ci.yml; }
 os_ci_range()    { sed -Ei "s/(@fission-ai\/openspec@)/\1^/" .github/workflows/ci.yml; }
 os_no_row()      { sed -Ei '/^\| @fission-ai\/openspec \|/d' TEMPLATE_SOURCE.md; }
-os_no_stamp()    { st_strip; st_add "$opin" .agents/skills/openspec-*/SKILL.md; st_strip_one .agents/skills/openspec-explore/SKILL.md; }
+os_no_stamp()    { st_strip; st_add "$opin" .agents/skills/openspec/SKILL.md .agents/skills/openspec-*/SKILL.md; st_strip_one .agents/skills/openspec-explore/SKILL.md; }
 st_strip_one()   { sed -Ei '/^[[:space:]]+generatedBy:/d' "$1"; }
 os_one_stamp()   { st_strip; st_add "$opin" .agents/skills/openspec-propose/SKILL.md; }
-os_two_stamps()  { st_strip; st_add "$opin" .agents/skills/openspec-*/SKILL.md; st_add "$opin" .agents/skills/openspec-apply-change/SKILL.md; }
-os_all_stamp_other() { st_strip; st_add 0.0.1 .agents/skills/openspec-*/SKILL.md; }
-os_all_stamp_pin()   { st_strip; st_add "$opin" .agents/skills/openspec-*/SKILL.md; }
+os_two_stamps()  { st_strip; st_add "$opin" .agents/skills/openspec/SKILL.md .agents/skills/openspec-*/SKILL.md; st_add "$opin" .agents/skills/openspec-apply-change/SKILL.md; }
+os_all_stamp_other() { st_strip; st_add 0.0.1 .agents/skills/openspec/SKILL.md .agents/skills/openspec-*/SKILL.md; }
+os_all_stamp_pin()   { st_strip; st_add "$opin" .agents/skills/openspec/SKILL.md .agents/skills/openspec-*/SKILL.md; }
+# The router SKILL.md is a generated skill too (#52): its stamp state and version count.
+os_router_stamp()    { st_strip; st_add 0.0.1 .agents/skills/openspec/SKILL.md; }
+os_router_no_stamp() { st_strip; st_add "$opin" .agents/skills/openspec-*/SKILL.md; }
+# The Sources row must name the router folder and the openspec-* folders (#52).
+os_sources_label()   { sed -Ei 's#^\| `\.agents/skills/openspec/` and #| #' TEMPLATE_SOURCE.md; }
 # A case for the stamp-free state itself: strip every stamp, run the check, restore.
 st_none_run()    { st_strip; scripts/check-openspec-pin.sh; local r=$?; git checkout -q -- .agents; return $r; }
 os_two_rows()    { sed -Ei '/^\| @fission-ai\/openspec \|/p' TEMPLATE_SOURCE.md; }
@@ -133,6 +150,9 @@ pin 1 "check-openspec-pin: two generatedBy lines in one skill" check-openspec-pi
 pin 1 "check-openspec-pin: every skill stamped with another version" check-openspec-pin.sh os_all_stamp_other "disagrees with the CI pin"
 expect 0 "check-openspec-pin: no skill carries a generatedBy stamp (as 2.1.x generates)" in_repo st_none_run
 pin 1 "check-openspec-pin: Tool pins row twice" check-openspec-pin.sh os_two_rows
+pin 1 "check-openspec-pin: router SKILL.md stamped with another version, the other skills unstamped" check-openspec-pin.sh os_router_stamp "::error file=.agents/skills/openspec/SKILL.md" "disagrees with the CI pin"
+pin 1 "check-openspec-pin: router SKILL.md without the stamp the other skills carry" check-openspec-pin.sh os_router_no_stamp "every generated skill or on none"
+pin 1 "check-openspec-pin: Sources row names only the openspec-* folders" check-openspec-pin.sh os_sources_label "::error file=TEMPLATE_SOURCE.md,line=1::" "Sources row"
 # The OpenSpec install line must be exactly one plain npm command with one --before=<past UTC time>
 # cutoff, and that cutoff must match the one recorded in the TEMPLATE_SOURCE.md Tool pins row.
 # Failing cases also assert the ::error annotation names the workflow file and line.
@@ -241,7 +261,7 @@ pin 1 "check-ponytail-pin: TEMPLATE_SOURCE.md Ponytail row missing" check-ponyta
 # directory, drops a marker file there and logs where and how it ran, and the XDG_CONFIG_HOME,
 # XDG_DATA_HOME and HOME it saw. STUB_INIT_MODE=fail makes init exit 3; STUB_INIT_MODE=empty writes nothing.
 stub="$scratch/stub"; ref="$scratch/skills-ref"; mkdir -p "$stub" "$ref/.agents/skills"
-cp "$root/.agents/skills/.openspec-target" "$ref/.agents/skills/"; cp -R "$root"/.agents/skills/openspec-* "$ref/.agents/skills/"
+cp "$root/.agents/skills/.openspec-target" "$ref/.agents/skills/"; cp -R "$root"/.agents/skills/openspec "$root"/.agents/skills/openspec-* "$ref/.agents/skills/"
 cat > "$stub/openspec" <<'STUB'
 #!/usr/bin/env bash
 case "${1:-}" in
@@ -294,7 +314,7 @@ sk_untracked() { mkdir .agents/skills/openspec-extra; echo "mine" > .agents/skil
 sk_pin_range() { sed -Ei 's/(@fission-ai\/openspec@)/\1^/' .github/workflows/ci.yml; }
 sk_pin_gone()  { sed -Ei '/@fission-ai\/openspec@/d' .github/workflows/ci.yml; }
 fix="npx -y @fission-ai/openspec@$pinv"
-skills 0 "check-openspec-skills: generated skills match" none "check-openspec-skills: 7 generated file(s) match OpenSpec $pinv"
+skills 0 "check-openspec-skills: generated skills match" none "check-openspec-skills: 11 generated file(s) match OpenSpec $pinv"
 total=$((total + 1))
 if grep -q -- " init --scope project --tools agents --profile core$" "$scratch/stub.log" && ! grep -qF -e "$repo/" -e "$repo " "$scratch/stub.log"; then
   echo "ok   check-openspec-skills: reference from init --scope project --tools agents --profile core outside the checkout"
@@ -312,6 +332,33 @@ skills 1 "check-openspec-skills: deleted skill folder" sk_rm_dir "::error file=.
 skills 1 "check-openspec-skills: deleted .openspec-target" sk_rm_target "::error file=.agents/skills/.openspec-target,line=1::missing"
 skills 1 "check-openspec-skills: extra tracked file in a skill folder" sk_extra "::error file=.agents/skills/openspec-propose/notes.md,line=1::extra"
 skills 1 "check-openspec-skills: untracked new openspec-* folder" sk_untracked "::error file=.agents/skills/openspec-extra/SKILL.md,line=1::untracked"
+# The generated router (#52): .agents/skills/openspec/ with SKILL.md and references/ is checked like
+# every openspec-* skill, and a custom skill with a look-alike name is left alone.
+R=.agents/skills/openspec
+sk_r_edit()     { echo "local edit" >> .agents/skills/openspec/SKILL.md; }
+sk_r_ref_edit() { echo "local edit" >> .agents/skills/openspec/references/answers.md; }
+sk_r_rm_skill() { rm .agents/skills/openspec/SKILL.md; }
+sk_r_rm_ref()   { rm .agents/skills/openspec/references/without-skills.md; }
+sk_r_rm_dir()   { rm -r .agents/skills/openspec; }
+sk_r_extra()    { echo "notes" > .agents/skills/openspec/notes.md; git add .agents/skills/openspec/notes.md; }
+sk_r_untr()     { echo "mine" > .agents/skills/openspec/references/mine.md; }
+sk_r_exec()     { chmod +x .agents/skills/openspec/SKILL.md; git add .agents/skills/openspec/SKILL.md; }
+sk_r_link()     { cp -R .agents/skills/openspec .agents/skills/router-copy; rm -r .agents/skills/openspec
+                  ln -s router-copy .agents/skills/openspec; git add -A .agents; }
+sk_lookalike()  { mkdir .agents/skills/openspecs; echo "mine" > .agents/skills/openspecs/SKILL.md; }
+sk_lookalike_t(){ sk_lookalike; git add .agents/skills/openspecs; }
+custom="keep a custom skill under a name other than 'openspec' that does not start with 'openspec-'"
+skills 1 "check-openspec-skills: edited router SKILL.md" sk_r_edit "::error file=$R/SKILL.md,line=1::edited" "$fix update"
+skills 1 "check-openspec-skills: edited router reference file" sk_r_ref_edit "::error file=$R/references/answers.md,line=1::edited"
+skills 1 "check-openspec-skills: deleted router SKILL.md" sk_r_rm_skill "::error file=$R/SKILL.md,line=1::missing" "$fix init --scope project --tools agents --profile core"
+skills 1 "check-openspec-skills: deleted router reference file" sk_r_rm_ref "::error file=$R/references/without-skills.md,line=1::missing"
+skills 1 "check-openspec-skills: deleted router folder" sk_r_rm_dir "::error file=$R/SKILL.md,line=1::missing" "::error file=$R/references/answers.md,line=1::missing"
+skills 1 "check-openspec-skills: extra tracked file in the router folder" sk_r_extra "::error file=$R/notes.md,line=1::extra" "$custom"
+skills 1 "check-openspec-skills: untracked file in the router references" sk_r_untr "::error file=$R/references/mine.md,line=1::untracked" "$custom"
+skills 1 "check-openspec-skills: exec bit on the router SKILL.md" sk_r_exec "::error file=$R/SKILL.md,line=1::mode: git mode 100755"
+skills 1 "check-openspec-skills: router folder replaced by a symlink" sk_r_link "::error file=$R/SKILL.md,line=1::missing" "::error file=$R,line=1::extra"
+skills 0 "check-openspec-skills: untracked custom skill with a look-alike name" sk_lookalike "match OpenSpec $pinv"
+skills 0 "check-openspec-skills: committed custom skill with a look-alike name" sk_lookalike_t "match OpenSpec $pinv"
 SKENV=(STUB_OPENSPEC_VERSION=0.0.1)
 skills 1 "check-openspec-skills: CLI at another version than the CI pin" none "::error file=.github/workflows/ci.yml" "0.0.1" "$pinv"
 skills 1 "check-openspec-skills: CI pin is a range" sk_pin_range "::error file=.github/workflows/ci.yml"
