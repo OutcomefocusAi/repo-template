@@ -291,6 +291,22 @@ pin 1 "check-openspec-pin: nested composite action action.yaml runs npm config s
 pin 1 "check-openspec-pin: composite action sets npm_config_ in its environment" check-openspec-pin.sh ac_env "::error file=.github/actions/env/action.yml,line=3::" "npm config"
 pin 1 "check-openspec-pin: composite action repeats the pinned install line" check-openspec-pin.sh ac_pinned "::error file=.github/actions/setup-openspec/action.yml,line=7::" "more than one OpenSpec install"
 pin 0 "check-openspec-pin: composite action without OpenSpec or npm config" check-openspec-pin.sh ac_clean
+# QA round 1 on PR #53: npm accepts con, conf and confi for config (D1); composite actions in
+# dot-directories (D2); a short option before set, letter case, and the npm set word boundary.
+ob_conf_set()    { ob_before 'npm conf set registry=https://registry.example.invalid/'; }
+ob_con_loc()     { ob_before 'npm con --location=user set min-release-age-exclude=x'; }
+ob_confi_g()     { ob_before 'npm confi -g set min-release-age-exclude=x'; }
+ob_short_set()   { ob_before 'npm -g set min-release-age-exclude=x'; }
+ob_upper_cfg()   { ob_before 'NPM CONFIG SET min-release-age-exclude=x'; }
+ob_set_script()  { ob_before 'npm set-script build "echo hi"'; }
+ac_dot_dir()     { ac_write .github/actions/.setup/action.yml 'npm config set registry=https://registry.example.invalid/'; }
+pin 1 "check-openspec-pin: npm conf set (abbreviation of config)" check-openspec-pin.sh ob_conf_set "$cfgann" "npm config"
+pin 1 "check-openspec-pin: npm con --location=user set (abbreviation with an option)" check-openspec-pin.sh ob_con_loc "$cfgann" "npm config"
+pin 1 "check-openspec-pin: npm confi -g set (abbreviation with a short option)" check-openspec-pin.sh ob_confi_g "$cfgann" "npm config"
+pin 1 "check-openspec-pin: npm -g set (short option before set)" check-openspec-pin.sh ob_short_set "$cfgann" "npm config"
+pin 1 "check-openspec-pin: NPM CONFIG SET in capitals" check-openspec-pin.sh ob_upper_cfg "$cfgann" "npm config"
+pin 0 "check-openspec-pin: npm set-script is not npm set" check-openspec-pin.sh ob_set_script
+pin 1 "check-openspec-pin: composite action in a dot-directory runs npm config set" check-openspec-pin.sh ac_dot_dir "::error file=.github/actions/.setup/action.yml,line=7::" "npm config"
 
 PROW='^\| `\.agents\/skills\/ponytail\/`'
 alt=0123456789abcdef0123456789abcdef01234567
