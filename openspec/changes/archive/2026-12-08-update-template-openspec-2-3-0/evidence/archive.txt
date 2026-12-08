@@ -1,0 +1,155 @@
+# 4.4 Archive of update-template-openspec-2-3-0, 2026-12-08 11:31 MST, on top of 95e354a, OpenSpec 2.3.0 (temporary HOME), after CI run 48131026731 (template-checks, project) was green on 95e354a
+# Steps from .agents/skills/openspec-archive-change/SKILL.md; the archive itself runs openspec archive without --yes, as tasks.md 4.4 and AGENTS.md section 1 step 7 require.
+
+Using change: update-template-openspec-2-3-0
+$ openspec instructions archive --change update-template-openspec-2-3-0 --json (context, operationGuidance, lifecycle fields)
+{'context': None, 'operationGuidance': None, 'lifecycle': None, 'lifecycleError': None}
+$ openspec status --change update-template-openspec-2-3-0 --json (artifact statuses)
+[('proposal', 'done'), ('specs', 'done'), ('design', 'done'), ('tasks', 'done')]
+delta specs: ['/workspace/tmp/os230/repo/openspec/changes/update-template-openspec-2-3-0/specs/agent-guidance/spec.md', '/workspace/tmp/os230/repo/openspec/changes/update-template-openspec-2-3-0/specs/continuous-integration/spec.md', '/workspace/tmp/os230/repo/openspec/changes/update-template-openspec-2-3-0/specs/supply-chain-security/spec.md']
+$ openspec list --json (task counts)
+[('update-template-openspec-2-3-0', 9, 9)]
+$ ls openspec/changes/archive/
+2026-10-21-align-qa-gate-requirement
+2026-10-21-bootstrap-repo-template
+2026-10-21-fix-first-release-check
+2026-10-21-fix-release-tag-name
+2026-10-21-update-effort-rule
+2026-11-03-update-template-deps-2026-11
+2026-11-09-add-openspec-pin-check
+2026-11-09-update-template-openspec-1-16-1
+2026-11-16-add-openspec-skill-drift-check
+2026-11-16-close-openspec-skill-drift-gaps
+2026-11-16-harden-openspec-skill-drift-check
+2026-11-16-test-openspec-skill-parent-dir-halves
+2026-11-16-update-template-openspec-2-0-0
+2026-11-23-update-template-openspec-2-1-1
+2026-11-30-update-template-openspec-2-2-0
+
+$ printf "y\n" | openspec archive update-template-openspec-2-3-0
+Task status: ✓ Complete
+
+Specs to update:
+  agent-guidance: update
+  continuous-integration: update
+  supply-chain-security: update
+Proceed with spec updates? (Y/n)
+Applying changes to openspec/specs/agent-guidance/spec.md:
+  ~ 1 modified
+Applying changes to openspec/specs/continuous-integration/spec.md:
+  ~ 1 modified
+Applying changes to openspec/specs/supply-chain-security/spec.md:
+  ~ 1 modified
+Totals: + 0, ~ 3, - 0, → 0
+Specs updated successfully.
+Change 'update-template-openspec-2-3-0' archived as '2026-12-08-update-template-openspec-2-3-0'.
+exit 0
+
+$ openspec validate --all --strict --no-interactive
+✓ spec/agent-guidance
+✓ spec/branch-governance
+✓ spec/change-traceability
+✓ spec/continuous-integration
+✓ spec/preview-deploys
+✓ spec/release-management
+✓ spec/supply-chain-security
+✓ spec/template-lifecycle
+Totals: 8 passed, 0 failed (8 items)
+exit 0
+
+$ grep -c checked boxes in tasks.md
+9
+0
+$ merged specs hold the modified requirements (each delta requirement block equals the main-spec block)
+agent-guidance "Skills live in .agents/skills": match
+continuous-integration "Template checks always run": match
+supply-chain-security "Third-party tools are pinned and license-checked": match
+$ git diff --stat -- openspec/specs
+ openspec/specs/agent-guidance/spec.md         | 12 ++++++++++--
+ openspec/specs/continuous-integration/spec.md |  4 ++--
+ openspec/specs/supply-chain-security/spec.md  |  2 +-
+ 3 files changed, 13 insertions(+), 5 deletions(-)
+
+# Suite on the archived tree (before the archive commit; the commit adds only this folder's archive.txt on top):
+# local suite on 95e354a0f752e44fd825cd894a37d864094f12ed plus the staged archive, 2026-12-08 11:31 MST
+# OpenSpec 2.3.0 (wrapper with an isolated HOME), actionlint 1.7.12, gitleaks 8.30.1, Node v24.22.1, npm 11.21.1
+
+$ openspec validate --all --strict --no-interactive
+✓ spec/agent-guidance
+✓ spec/branch-governance
+✓ spec/change-traceability
+✓ spec/continuous-integration
+✓ spec/preview-deploys
+✓ spec/release-management
+✓ spec/supply-chain-security
+✓ spec/template-lifecycle
+Totals: 8 passed, 0 failed (8 items)
+exit 0
+
+$ scripts/test-template-scripts.sh | tail -n1
+test-template-scripts: 215/215 passed
+exit 0
+
+$ scripts/check-em-dash.sh
+check-em-dash: no em dashes in hand-written files
+exit 0
+
+$ scripts/check-openspec-pin.sh
+check-openspec-pin: 3 records agree on 2.3.0
+exit 0
+
+$ OPENSPEC_TELEMETRY=0 OPENSPEC_CMD=<2.3.0 prefix install> scripts/check-openspec-skills.sh
+check-openspec-skills: 10 generated file(s) match OpenSpec 2.3.0
+exit 0
+
+$ scripts/check-ponytail-pin.sh
+check-ponytail-pin: 3 skill(s) agree on ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10 (v5.3.3-4-gebd8654)
+exit 0
+
+$ scripts/check-workflows.sh
+check-workflows: 4 workflow file(s) pass
+exit 0
+
+$ actionlint -color
+exit 0
+
+$ gitleaks git --redact --no-banner .
+11:31AM INF 31 commits scanned.
+11:31AM INF scanned ~1260518 bytes (1.26 MB) in 190ms
+11:31AM INF no leaks found
+exit 0
+
+$ scripts/check-commits.sh 9e66c00e3a71147573385e01badc96b46e10cdeb HEAD 55-update-template-openspec-2-3-0
+check-commits: 6 commit(s) pass on 55-update-template-openspec-2-3-0
+exit 0
+
+$ git diff --check origin/main
+exit 0
+
+$ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh lint
+::warning title=Unfilled CI slot::'lint' is a template slot. Derived repositories must replace it in their first project proposal.
+exit 0
+
+$ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh typecheck
+::warning title=Unfilled CI slot::'typecheck' is a template slot. Derived repositories must replace it in their first project proposal.
+exit 0
+
+$ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh test
+::warning title=Unfilled CI slot::'test' is a template slot. Derived repositories must replace it in their first project proposal.
+exit 0
+
+$ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh coverage
+::warning title=Unfilled CI slot::'coverage' is a template slot. Derived repositories must replace it in their first project proposal.
+exit 0
+
+$ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh build
+::warning title=Unfilled CI slot::'build' is a template slot. Derived repositories must replace it in their first project proposal.
+exit 0
+
+$ ls -d /home/box/.agents /home/box/.local/share/openspec
+ls: cannot access '/home/box/.agents': No such file or directory
+ls: cannot access '/home/box/.local/share/openspec': No such file or directory
+exit 2
+
+$ stat -c "%y %n" ~/.config/openspec/config.json   (predates this work)
+2026-12-03 06:18:52.253543880 -0700 /home/box/.config/openspec/config.json
