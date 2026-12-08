@@ -27,7 +27,7 @@ OpenSpec-generated skills SHALL live in `.agents/skills/openspec/` and `.agents/
 
 #### Scenario: Router stops at a missing workflow skill
 - **WHEN** an agent asks the `openspec` router (2.3 or later) for a workflow step whose skill is not installed (the core profile installs propose, explore, apply-change, update-change, sync-specs and archive-change)
-- **THEN** the generated router tells it to stop at that step and name the skill to add with `openspec config profile` then `openspec update`, not to substitute another workflow, and `AGENTS.md` section 1 says the same
+- **THEN** the generated router tells it to stop at that step and name the skill to add with `openspec config profile` then `openspec update`, not to substitute another workflow, and `AGENTS.md` section 1 says the same and that its steps without a skill (owner approval, verify, independent QA) are still done as it describes
 
 #### Scenario: Lifecycle actions not configured
 - **WHEN** a reviewer reads `openspec/config.yaml` and runs `openspec lifecycle actions` at the pinned version (2.3 or later) in the template
