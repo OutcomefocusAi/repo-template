@@ -16,7 +16,9 @@ Every non-trivial change goes through OpenSpec before any implementation code is
 
 **Docs-only (owner's docs waiver, section 9):** documentation changes that add no capability and change no code, configuration, or runtime behavior skip the OpenSpec proposal but keep full traceability (section 8), independent QA, and the owner's OK before merge.
 
-The generated router skill (`.agents/skills/openspec/SKILL.md`) may pick the skill for a step or run several steps in order. Every step, stop and owner approval below still applies when it does.
+The generated router skill (`.agents/skills/openspec/SKILL.md`) may pick the skill for a step or run several steps in order. Every step, stop and owner approval below still applies when it does. From OpenSpec 2.3, when the skill for a step is not installed, the router stops at that step and names the skill to add (`openspec config profile`, then `openspec update`) instead of improvising another workflow.
+
+The generated skills from OpenSpec 2.3 also run project lifecycle actions (the `lifecycle` key in `openspec/config.yaml`) before or after creating, applying, or archiving a change. This template configures none, so those steps are skipped. Adding lifecycle actions is a configuration change that needs its own OpenSpec change, and an action never overrides a step, stop, or owner approval in this section.
 
 Steps, in order:
 

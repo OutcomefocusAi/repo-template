@@ -12,7 +12,7 @@
 ## 3. OpenSpec 2.3.0
 
 - [x] 3.1 Bump the pin to 2.3.0 and the cutoff to `2026-12-03T00:00:00Z` in `.github/workflows/ci.yml` and both `TEMPLATE_SOURCE.md` OpenSpec rows, run `openspec update` and `openspec init --scope project --tools agents --profile core` at 2.3.0 with a temporary `HOME`, commit the regenerated skills (`without-skills.md` deleted), and verify `check-openspec-pin.sh` passes with 3 records on 2.3.0, `check-openspec-skills.sh` with real 2.3.0 reports 10 files match, every self-test passes, `openspec/config.yaml` is unchanged, and nothing appears under the real `~/.agents` or `~/.local/share/openspec`. Save the output in `evidence/`.
-- [ ] 3.2 Update `AGENTS.md` section 1 (missing-skill stop, lifecycle steps skipped, adding actions needs its own OpenSpec change), the `TEMPLATE_SOURCE.md` stamp note and the `check-openspec-pin.sh` header to 2.1.x to 2.3.x, and verify with `rg -n "without-skills|11 generated|2\.1\.x and 2\.2\.x"` outside `openspec/changes/archive/` finding only the new self-test, plus the em-dash check.
+- [x] 3.2 Update `AGENTS.md` section 1 (missing-skill stop, lifecycle steps skipped, adding actions needs its own OpenSpec change), the `TEMPLATE_SOURCE.md` stamp note and the `check-openspec-pin.sh` header to 2.1.x to 2.3.x, and verify with `rg -n "without-skills|11 generated|2\.1\.x and 2\.2\.x"` outside `openspec/changes/archive/` finding only the new self-test, plus the em-dash check.
 
 ## 4. Verification and archive
 

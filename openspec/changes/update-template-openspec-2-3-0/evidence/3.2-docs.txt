@@ -1,0 +1,24 @@
+# 3.2 docs retargeted, 2026-12-08 11:20 MST
+# The two openspec/specs hits are the main-spec lines this change's MODIFIED deltas replace at archive (task 4.4); the other hits are the new self-test.
+$ rg -n "without-skills|11 generated|2\.1\.x and 2\.2\.x" --glob "!openspec/changes/**"
+openspec/specs/continuous-integration/spec.md:51:- **WHEN** the pinned OpenSpec version writes no `generatedBy` line (2.1.x and 2.2.x) and none of the generated skills (the six workflow skills and the `openspec` router) carries one
+openspec/specs/agent-guidance/spec.md:103:- **THEN** all of them name the same exact OpenSpec version, and the skills are byte-identical to what that version generates (at 2.1.x and 2.2.x they carry no `generatedBy` stamp)
+scripts/test-template-scripts.sh:422:# 2.3.0 no longer generates references/without-skills.md (#55); a copy left from 2.2.0 is drift.
+scripts/test-template-scripts.sh:423:sk_r_stale()    { echo "# Without skills" > .agents/skills/openspec/references/without-skills.md; git add .agents/skills/openspec/references/without-skills.md; }
+scripts/test-template-scripts.sh:437:skills 1 "check-openspec-skills: router reference left from OpenSpec 2.2.0" sk_r_stale "::error file=$R/references/without-skills.md,line=1::extra" "$custom"
+exit 0
+$ rg -n "lifecycle" openspec/config.yaml
+exit 1 (1: none)
+$ scripts/check-em-dash.sh
+check-em-dash: no em dashes in hand-written files
+exit 0
+$ scripts/check-openspec-pin.sh
+check-openspec-pin: 3 records agree on 2.3.0
+exit 0
+$ scripts/test-template-scripts.sh | tail -n1
+test-template-scripts: 215/215 passed
+$ git diff --stat
+ AGENTS.md                     | 4 +++-
+ TEMPLATE_SOURCE.md            | 2 +-
+ scripts/check-openspec-pin.sh | 2 +-
+ 3 files changed, 5 insertions(+), 3 deletions(-)
