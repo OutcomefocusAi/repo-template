@@ -394,7 +394,7 @@ sk_untracked() { mkdir .agents/skills/openspec-extra; echo "mine" > .agents/skil
 sk_pin_range() { sed -Ei 's/(@fission-ai\/openspec@)/\1^/' .github/workflows/ci.yml; }
 sk_pin_gone()  { sed -Ei '/@fission-ai\/openspec@/d' .github/workflows/ci.yml; }
 fix="npx -y @fission-ai/openspec@$pinv"
-skills 0 "check-openspec-skills: generated skills match" none "check-openspec-skills: 11 generated file(s) match OpenSpec $pinv"
+skills 0 "check-openspec-skills: generated skills match" none "check-openspec-skills: 10 generated file(s) match OpenSpec $pinv"
 total=$((total + 1))
 if grep -q -- " init --scope project --tools agents --profile core$" "$scratch/stub.log" && ! grep -qF -e "$repo/" -e "$repo " "$scratch/stub.log"; then
   echo "ok   check-openspec-skills: reference from init --scope project --tools agents --profile core outside the checkout"
@@ -418,7 +418,9 @@ R=.agents/skills/openspec
 sk_r_edit()     { echo "local edit" >> .agents/skills/openspec/SKILL.md; }
 sk_r_ref_edit() { echo "local edit" >> .agents/skills/openspec/references/answers.md; }
 sk_r_rm_skill() { rm .agents/skills/openspec/SKILL.md; }
-sk_r_rm_ref()   { rm .agents/skills/openspec/references/without-skills.md; }
+sk_r_rm_ref()   { rm .agents/skills/openspec/references/where-things-stand.md; }
+# 2.3.0 no longer generates references/without-skills.md (#55); a copy left from 2.2.0 is drift.
+sk_r_stale()    { echo "# Without skills" > .agents/skills/openspec/references/without-skills.md; git add .agents/skills/openspec/references/without-skills.md; }
 sk_r_rm_dir()   { rm -r .agents/skills/openspec; }
 sk_r_extra()    { echo "notes" > .agents/skills/openspec/notes.md; git add .agents/skills/openspec/notes.md; }
 sk_r_untr()     { echo "mine" > .agents/skills/openspec/references/mine.md; }
@@ -431,7 +433,8 @@ custom="keep a custom skill under a name other than 'openspec' that does not sta
 skills 1 "check-openspec-skills: edited router SKILL.md" sk_r_edit "::error file=$R/SKILL.md,line=1::edited" "$fix update"
 skills 1 "check-openspec-skills: edited router reference file" sk_r_ref_edit "::error file=$R/references/answers.md,line=1::edited"
 skills 1 "check-openspec-skills: deleted router SKILL.md" sk_r_rm_skill "::error file=$R/SKILL.md,line=1::missing" "$fix init --scope project --tools agents --profile core"
-skills 1 "check-openspec-skills: deleted router reference file" sk_r_rm_ref "::error file=$R/references/without-skills.md,line=1::missing"
+skills 1 "check-openspec-skills: deleted router reference file" sk_r_rm_ref "::error file=$R/references/where-things-stand.md,line=1::missing"
+skills 1 "check-openspec-skills: router reference left from OpenSpec 2.2.0" sk_r_stale "::error file=$R/references/without-skills.md,line=1::extra" "$custom"
 skills 1 "check-openspec-skills: deleted router folder" sk_r_rm_dir "::error file=$R/SKILL.md,line=1::missing" "::error file=$R/references/answers.md,line=1::missing"
 skills 1 "check-openspec-skills: extra tracked file in the router folder" sk_r_extra "::error file=$R/notes.md,line=1::extra" "$custom"
 skills 1 "check-openspec-skills: untracked file in the router references" sk_r_untr "::error file=$R/references/mine.md,line=1::untracked" "$custom"

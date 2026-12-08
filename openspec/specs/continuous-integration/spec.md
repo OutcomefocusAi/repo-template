@@ -48,7 +48,7 @@ The CI workflow SHALL run template checks on every run: `openspec validate --all
 - **THEN** CI fails and prints the file, line and version of each record
 
 #### Scenario: Generated skills carry no version stamp
-- **WHEN** the pinned OpenSpec version writes no `generatedBy` line (2.1.x and 2.2.x) and none of the generated skills (the six workflow skills and the `openspec` router) carries one
+- **WHEN** the pinned OpenSpec version writes no `generatedBy` line (2.1.x to 2.3.x) and none of the generated skills (the six workflow skills and the `openspec` router) carries one
 - **THEN** the pin check passes on the install pin and the two `TEMPLATE_SOURCE.md` rows, and the generated-skills check is what proves the skills come from that version
 
 #### Scenario: Stamps on only some generated skills
@@ -80,7 +80,7 @@ The CI workflow SHALL run template checks on every run: `openspec validate --all
 - **THEN** CI fails with a `::error file=<path>,line=1::` annotation for each missing file that says it is missing and gives the fix: run `npx -y @fission-ai/openspec@<pin> init --scope project --tools agents --profile core` and commit the result, or restore it from git
 
 #### Scenario: Extra or untracked file in generated skills
-- **WHEN** a file the pinned version does not generate exists under `.agents/skills/openspec/` or `.agents/skills/openspec-*/`, including a new `openspec-*` folder, whether tracked or untracked
+- **WHEN** a file the pinned version does not generate exists under `.agents/skills/openspec/` or `.agents/skills/openspec-*/`, including a new `openspec-*` folder or a file only an earlier pinned version generated (such as 2.2.0's `.agents/skills/openspec/references/without-skills.md`), whether tracked or untracked
 - **THEN** CI fails with a `::error file=<path>,line=1::` annotation for each such file that says it is extra (or untracked) and gives the fix: delete it, or keep a custom skill under a name other than `openspec` that does not start with `openspec-`
 
 #### Scenario: Custom skill with a similar name

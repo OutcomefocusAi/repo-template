@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fails unless every record of the pinned OpenSpec version names the same exact version:
 #   - the generatedBy stamp in .agents/skills/openspec/SKILL.md (the router, 2.2 or later) and each
-#     .agents/skills/openspec-*/SKILL.md, where the pinned version writes one (2.1.x and 2.2.x write
+#     .agents/skills/openspec-*/SKILL.md, where the pinned version writes one (2.1.x to 2.3.x write
 #     none): at most one per skill, and on every skill or on none
 #   - the @fission-ai/openspec@<version> install line in the scanned files: .github/workflows/*.yml
 #     and *.yaml, and composite actions .github/actions/**/action.yml and action.yaml at any depth,

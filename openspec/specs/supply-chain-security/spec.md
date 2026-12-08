@@ -58,7 +58,7 @@ Every third-party tool the template uses SHALL be pinned to an exact version or 
 
 #### Scenario: Node.js minimum recorded
 - **WHEN** a reviewer reads the `@fission-ai/openspec` Tool pins row in `TEMPLATE_SOURCE.md`
-- **THEN** it states the pinned version's `engines.node` minimum (Node.js 22.20.0 or newer for 2.2.0), and the Node.js version CI installs meets it
+- **THEN** it states the pinned version's `engines.node` minimum (Node.js 22.20.0 or newer for 2.3.0), and the Node.js version CI installs meets it
 
 #### Scenario: Upstream publishes a new transitive dependency
 - **WHEN** a package in the OpenSpec CLI's dependency tree publishes a new version after the recorded cutoff

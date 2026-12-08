@@ -1,0 +1,47 @@
+# 4.3 Ponytail review (.agents/skills/ponytail-review/SKILL.md) of git diff main...HEAD at b62eeee, 2026-12-08 11:23 MST
+# Load assumed: CI runs once per push or pull request on one runner; agents read the generated skills and AGENTS.md
+# in this template and in repositories created from it.
+
+What this change does: it moves the template from OpenSpec 2.2.0 to 2.3.0 with a new install cutoff, commits the
+skills 2.3.0 generates (eight files change, references/without-skills.md is gone), points the self-tests at the new
+10-file set, and updates AGENTS.md, TEMPLATE_SOURCE.md and a script comment to match. No check logic changes.
+
+Read: the full diff, the regenerated router and six skills in full, AGENTS.md sections 1 and 3, TEMPLATE_SOURCE.md,
+scripts/check-openspec-skills.sh and check-openspec-pin.sh (unchanged logic), the self-test helpers skills() and the
+router cases, openspec/config.yaml, and the spec deltas.
+Traced: the generated-skills check compares the checkout with a fresh init at the CI pin, so the count, the leftover
+without-skills.md case and the moved deleted-reference case all go through the same compare; the pin check reads the
+ci.yml line and both TEMPLATE_SOURCE.md rows (3 records on 2.3.0). The 2.3 skills read lifecycle actions only from
+CLI responses; openspec/config.yaml has no lifecycle key and `openspec lifecycle actions` reports none, so every
+lifecycle step is skipped.
+
+Must fix:
+1. **The new AGENTS.md note can make an agent skip the verify step** (`AGENTS.md` section 1, router note)
+   - What this is: the note says the 2.3 router stops at a step whose skill is not installed.
+   - Problem: the router's table maps "check the code against a change before archiving it" to
+     `openspec-verify-change`, which the core profile does not install. Asked to "verify this change, then archive
+     it", the router now stops at verify, and the note as written backs that up. But AGENTS.md step 5 (Verify) has
+     no skill on purpose and must still be done, and in 2.2.0 the router read without-skills.md instead.
+   - Fix: name the missing-skill case by example (verify-change, onboard) and add one sentence: the section 1 steps
+     without a skill (owner approval, verify, independent QA) are not missing skills and are done as AGENTS.md
+     describes. Mirror it in the agent-guidance scenario "Router stops at a missing workflow skill" and design.md
+     decision 4.
+   - If we skip it: an agent can stop before verify, or treat verify as optional, which weakens the gate before QA.
+
+Should fix: none. The self-test count stays hard-coded on purpose (design.md decision 3), and the leftover case
+asserts the extra annotation and the custom-skill hint, so it fails if the check stops reporting extras.
+
+Nice to have:
+2. **Sources row still says AGENTS.md sections 1 to 12 are "copied unchanged"** (TEMPLATE_SOURCE.md, Sources table)
+   - What this is: the row records where AGENTS.md came from.
+   - Problem: already stale on main (reported in the 2.2.0 review); this change edits section 1 again.
+   - Fix: a docs-only follow-up. Not in this change's approved scope, so reported, not done.
+   - If we skip it: a reader comparing the files sees differences the row says do not exist.
+
+Verdict: fix 1 first.
+Not checked: behavior on a real GitHub runner (CI on the pull request covers it); how a given agent product weighs
+the router text against AGENTS.md (AGENTS.md section 3 ranks AGENTS.md higher).
+
+Follow-up, same task: finding 1 fixed in AGENTS.md section 1, the agent-guidance delta and design.md decision 4;
+`openspec validate update-template-openspec-2-3-0 --strict` and scripts/check-em-dash.sh pass. Finding 2 left for a
+docs-only follow-up (out of scope).
