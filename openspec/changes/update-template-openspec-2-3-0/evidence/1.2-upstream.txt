@@ -1,0 +1,57 @@
+# 1.2 upstream re-check, 2026-12-08 11:19 MST, npm 11.21.1, Node v24.22.1
+$ npm view @fission-ai/openspec dist-tags.latest
+2.3.0
+$ npm view @fission-ai/openspec time --json (2.2.0 and 2.3.0)
+  "2.2.0": "2026-11-24T19:58:21.618Z",
+  "2.3.0": "2026-12-02T23:50:10.174Z"
+$ npm view @fission-ai/openspec@2.3.0 engines dependencies --json
+{
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "dependencies": {
+    "ora": "^9.4.1",
+    "zod": "^4.4.3",
+    "diff": "^9.0.0",
+    "yaml": "^2.8.3",
+    "chalk": "^6.0.1",
+    "skills": "1.9.0",
+    "commander": "^14.0.0",
+    "picomatch": "^4.0.4",
+    "tinyglobby": "^0.2.17",
+    "cross-spawn": "7.1.2",
+    "@inquirer/core": "^12.0.0",
+    "brace-expansion": "^5.0.12",
+    "@inquirer/prompts": "^8.5.2"
+  }
+}
+$ npm view @fission-ai/openspec@2.2.0 dependencies --json
+{
+  "ora": "^9.4.1",
+  "zod": "^4.4.3",
+  "diff": "^9.0.0",
+  "yaml": "^2.8.3",
+  "chalk": "^6.0.1",
+  "skills": "1.8.1",
+  "commander": "^14.0.0",
+  "picomatch": "^4.0.4",
+  "tinyglobby": "^0.2.17",
+  "cross-spawn": "7.0.6",
+  "@inquirer/core": "^12.0.0",
+  "brace-expansion": "^5.0.12",
+  "@inquirer/prompts": "^8.5.2"
+}
+$ npm install --global --no-fund --no-audit --before=2026-12-03T00:00:00Z @fission-ai/openspec@2.3.0   (into an empty temporary prefix)
+
+added 66 packages in 899ms
+exit 0
+$ openspec --version
+2.3.0
+$ openspec lifecycle actions   (template at f54502a, temporary HOME)
+No lifecycle actions are configured.
+Add actions and triggers under lifecycle: in openspec/config.yaml to attach agent instructions to workflow hooks.
+exit 0
+$ grep -c "^lifecycle" openspec/config.yaml
+0
+$ gh release view v2.3.0 --repo Fission-AI/OpenSpec --json publishedAt
+{"publishedAt":"2026-12-02T23:48:05Z","tagName":"v2.3.0"}

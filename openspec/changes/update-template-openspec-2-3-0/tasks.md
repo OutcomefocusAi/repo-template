@@ -2,12 +2,12 @@
 
 ## 1. Preconditions
 
-- [ ] 1.1 Verify Woody's approval record (option selected at 2026-12-08 11:14 AM AZ, relayed by Chief of Staff) is in `proposal.md` with where and when, and that the commit holding it is on the branch before any other task starts.
-- [ ] 1.2 Re-check upstream on the day of apply: `npm view @fission-ai/openspec dist-tags.latest` is still 2.3.0, its publish time is 2026-12-02T23:50:10.174Z, `engines.node` is `>=22.20.0`, and the CI install with `--before=2026-12-03T00:00:00Z` into an empty prefix prints `openspec --version` 2.3.0 and `openspec lifecycle actions` reports none on the template; save the output in `evidence/`. If anything moved, stop and report.
+- [x] 1.1 Verify Woody's approval record (option selected at 2026-12-08 11:14 AM AZ, relayed by Chief of Staff) is in `proposal.md` with where and when, and that the commit holding it is on the branch before any other task starts.
+- [x] 1.2 Re-check upstream on the day of apply: `npm view @fission-ai/openspec dist-tags.latest` is still 2.3.0, its publish time is 2026-12-02T23:50:10.174Z, `engines.node` is `>=22.20.0`, and the CI install with `--before=2026-12-03T00:00:00Z` into an empty prefix prints `openspec --version` 2.3.0 and `openspec lifecycle actions` reports none on the template; save the output in `evidence/`. If anything moved, stop and report.
 
 ## 2. Self-tests first
 
-- [ ] 2.1 In `scripts/test-template-scripts.sh`, expect 10 generated files, move the deleted-router-reference case to `references/where-things-stand.md`, and add the leftover `references/without-skills.md` case of design.md decision 3. Run against the unchanged 2.2.0 tree, verify the count and leftover cases fail, save the output in `evidence/2.1-failing-self-tests.txt`, and commit as `test(ci): ... (#55)`.
+- [x] 2.1 In `scripts/test-template-scripts.sh`, expect 10 generated files, move the deleted-router-reference case to `references/where-things-stand.md`, and add the leftover `references/without-skills.md` case of design.md decision 3. Run against the unchanged 2.2.0 tree, verify the count and leftover cases fail, save the output in `evidence/2.1-failing-self-tests.txt`, and commit as `test(ci): ... (#55)`.
 
 ## 3. OpenSpec 2.3.0
 
