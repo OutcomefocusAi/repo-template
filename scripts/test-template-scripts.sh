@@ -394,7 +394,7 @@ sk_untracked() { mkdir .agents/skills/openspec-extra; echo "mine" > .agents/skil
 sk_pin_range() { sed -Ei 's/(@fission-ai\/openspec@)/\1^/' .github/workflows/ci.yml; }
 sk_pin_gone()  { sed -Ei '/@fission-ai\/openspec@/d' .github/workflows/ci.yml; }
 fix="npx -y @fission-ai/openspec@$pinv"
-skills 0 "check-openspec-skills: generated skills match" none "check-openspec-skills: 10 generated file(s) match OpenSpec $pinv"
+skills 0 "check-openspec-skills: generated skills match" none "check-openspec-skills: 11 generated file(s) match OpenSpec $pinv"
 total=$((total + 1))
 if grep -q -- " init --scope project --tools agents --profile core$" "$scratch/stub.log" && ! grep -qF -e "$repo/" -e "$repo " "$scratch/stub.log"; then
   echo "ok   check-openspec-skills: reference from init --scope project --tools agents --profile core outside the checkout"
@@ -422,6 +422,9 @@ sk_r_rm_ref()   { rm .agents/skills/openspec/references/where-things-stand.md; }
 # 2.3.0 no longer generates references/without-skills.md (#55); a copy left from 2.2.0 is drift.
 sk_r_stale()    { echo "# Without skills" > .agents/skills/openspec/references/without-skills.md; git add .agents/skills/openspec/references/without-skills.md; }
 sk_r_rm_dir()   { rm -r .agents/skills/openspec; }
+# 2.4.1 adds references/project-config.md (#60); deleting it or editing it by hand is drift.
+sk_r_pc_rm()    { rm .agents/skills/openspec/references/project-config.md; }
+sk_r_pc_edit()  { echo "local edit" >> .agents/skills/openspec/references/project-config.md; }
 sk_r_extra()    { echo "notes" > .agents/skills/openspec/notes.md; git add .agents/skills/openspec/notes.md; }
 sk_r_untr()     { echo "mine" > .agents/skills/openspec/references/mine.md; }
 sk_r_exec()     { chmod +x .agents/skills/openspec/SKILL.md; git add .agents/skills/openspec/SKILL.md; }
@@ -434,6 +437,8 @@ skills 1 "check-openspec-skills: edited router SKILL.md" sk_r_edit "::error file
 skills 1 "check-openspec-skills: edited router reference file" sk_r_ref_edit "::error file=$R/references/answers.md,line=1::edited"
 skills 1 "check-openspec-skills: deleted router SKILL.md" sk_r_rm_skill "::error file=$R/SKILL.md,line=1::missing" "$fix init --scope project --tools agents --profile core"
 skills 1 "check-openspec-skills: deleted router reference file" sk_r_rm_ref "::error file=$R/references/where-things-stand.md,line=1::missing"
+skills 1 "check-openspec-skills: deleted router reference project-config.md (2.4)" sk_r_pc_rm "::error file=$R/references/project-config.md,line=1::missing" "$fix init --scope project --tools agents --profile core"
+skills 1 "check-openspec-skills: edited router reference project-config.md (2.4)" sk_r_pc_edit "::error file=$R/references/project-config.md,line=1::edited" "$fix update"
 skills 1 "check-openspec-skills: router reference left from OpenSpec 2.2.0" sk_r_stale "::error file=$R/references/without-skills.md,line=1::extra" "$custom"
 skills 1 "check-openspec-skills: deleted router folder" sk_r_rm_dir "::error file=$R/SKILL.md,line=1::missing" "::error file=$R/references/answers.md,line=1::missing"
 skills 1 "check-openspec-skills: extra tracked file in the router folder" sk_r_extra "::error file=$R/notes.md,line=1::extra" "$custom"
@@ -690,6 +695,49 @@ expect 1 "release state: include-component-in-tag is the string \"false\", not t
 expect 1 "release state: initial-version not set" release_state "$(rp_fixture noinit 0.0.0 0.0.0 true unset)"
 expect 1 "release state: version is not MAJOR.MINOR.PATCH" release_state "$(rp_fixture badver 0.1 0.1 true 0.1.0 '## 0.1 (2026-10-21)')"
 expect 0 "release state: this repository" release_state "$root"
+
+# AGENTS.md section 1 keeps two rules that outrank the OpenSpec 2.4 skill text (#60): edits to
+# openspec/config.yaml need the user's approval of the exact wording, and a recovery: agent fix runs
+# only when it is non-destructive and reported. agents_rules prints each missing rule and exits 1.
+agents_rule_list=(
+  "1|config-edit approval rule|show the user the exact wording of the edit and wait for the user's approval of that wording before editing it, even when the request was clear"
+  "1|recovery: agent non-destructive limit|only when it deletes, overwrites or discards nothing"
+  "1|recovery: agent report|report to the user the exact command it ran and its result"
+  "1|recovery: agent fallback to recovery: user|treat it as \`recovery: user\`"
+  "2|precedence over the generated skills, stated for both rules|This rule takes precedence over the generated skills."
+)
+agents_rules() { # AGENTS.md-path
+  local sec entry want name phrase n miss=0
+  sec=$(awk '/^## 1\. /{on=1; next} /^## [0-9]+\. /{on=0} on' "$1")
+  for entry in "${agents_rule_list[@]}"; do
+    want=${entry%%|*}; name=${entry#*|}; phrase=${name#*|}; name=${name%%|*}
+    n=$(grep -cF -- "$phrase" <<<"$sec" || true)
+    if [ "$n" -lt "$want" ]; then echo "AGENTS.md section 1 lacks the $name: \"$phrase\""; miss=1; fi
+  done
+  [ "$miss" -eq 0 ] && echo "AGENTS.md section 1 holds the config-edit and recovery: agent rules"
+  return "$miss"
+}
+ar() { # expected-exit description agents-md expected-text...
+  local want=$1 name=$2 file=$3 got why=""; shift 3
+  agents_rules "$file" >"$scratch/out" 2>&1; got=$?
+  [ "$got" -eq "$want" ] || why="exit $got, expected $want"
+  for t in "$@"; do [ -n "$why" ] || grep -qF -- "$t" "$scratch/out" || why="output lacks: $t"; done
+  total=$((total + 1))
+  if [ -z "$why" ]; then echo "ok   $name"; else
+    echo "FAIL $name ($why)"; sed 's/^/     /' "$scratch/out"; fails=$((fails + 1)); fi
+}
+ar_drop() { # name phrase: a copy of AGENTS.md with the first occurrence of phrase removed
+  perl -pe 'BEGIN { $p = shift } $d ||= s/\Q$p\E//' "$2" "$root/AGENTS.md" > "$scratch/agents-$1.md"
+  echo "$scratch/agents-$1.md"
+}
+ar 0 "AGENTS.md: section 1 holds the rules that outrank the generated skills" "$root/AGENTS.md" "holds the config-edit and recovery: agent rules"
+for entry in "${agents_rule_list[@]}"; do
+  rule=${entry#*|}; phrase=${rule#*|}; rule=${rule%%|*}
+  ar 1 "AGENTS.md: section 1 without the $rule" "$(ar_drop "${rule//[^a-z]/}" "$phrase")" "lacks the $rule"
+done
+perl -ne 'if (/This rule takes precedence over the generated skills\./) { push @m, $_ } else { print } END { print "\n## 99. Moved\n\n", @m }' \
+  "$root/AGENTS.md" > "$scratch/agents-moved.md"
+ar 1 "AGENTS.md: rules moved out of section 1" "$scratch/agents-moved.md" "lacks the config-edit approval rule" "lacks the recovery: agent report"
 
 echo "test-template-scripts: $((total - fails))/$total passed"
 [ "$fails" -eq 0 ]

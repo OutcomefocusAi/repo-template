@@ -1,0 +1,28 @@
+# 2.1 failing first: new and retargeted self-tests on the unchanged 2.3.0 tree (branch 60-update-template-openspec-2-4-1 at 323a29ac19631b79080a7825054c88b2ca19b1c5 plus only the scripts/test-template-scripts.sh edit), 2026-12-14 09:41 MST
+$ git status --short
+ M scripts/test-template-scripts.sh
+?? openspec/changes/update-template-openspec-2-4-1/evidence/
+$ scripts/test-template-scripts.sh | grep -E "^(FAIL|ok   (check-openspec-skills: (generated skills match|deleted router reference|edited router reference)|AGENTS.md))" plus the indented details, and the summary line
+exit 1
+FAIL check-openspec-skills: generated skills match (output lacks: check-openspec-skills: 11 generated file(s) match OpenSpec 2.3.0)
+     check-openspec-skills: 10 generated file(s) match OpenSpec 2.3.0
+ok   check-openspec-skills: edited router reference file
+ok   check-openspec-skills: deleted router reference file
+FAIL check-openspec-skills: deleted router reference project-config.md (2.4) (fixture sk_r_pc_rm changed nothing)
+     check-openspec-skills: 10 generated file(s) match OpenSpec 2.3.0
+FAIL check-openspec-skills: edited router reference project-config.md (2.4) (output lacks: ::error file=.agents/skills/openspec/references/project-config.md,line=1::edited)
+     ::error file=.agents/skills/openspec/references/project-config.md,line=1::untracked: OpenSpec 2.3.0 does not generate this file and it is not committed. Fix: delete it, or keep a custom skill under a name other than 'openspec' that does not start with 'openspec-'
+     check-openspec-skills: 1 file(s) drifted from what OpenSpec 2.3.0 generates (10 generated file(s) expected)
+FAIL AGENTS.md: section 1 holds the rules that outrank the generated skills (exit 1, expected 0)
+     AGENTS.md section 1 lacks the config-edit approval rule: "show the user the exact wording of the edit and wait for the user's approval of that wording before editing it, even when the request was clear"
+     AGENTS.md section 1 lacks the recovery: agent non-destructive limit: "only when it deletes, overwrites or discards nothing"
+     AGENTS.md section 1 lacks the recovery: agent report: "report to the user the exact command it ran and its result"
+     AGENTS.md section 1 lacks the recovery: agent fallback to recovery: user: "treat it as `recovery: user`"
+     AGENTS.md section 1 lacks the precedence over the generated skills, stated for both rules: "This rule takes precedence over the generated skills."
+ok   AGENTS.md: section 1 without the config-edit approval rule
+ok   AGENTS.md: section 1 without the recovery: agent non-destructive limit
+ok   AGENTS.md: section 1 without the recovery: agent report
+ok   AGENTS.md: section 1 without the recovery: agent fallback to recovery: user
+ok   AGENTS.md: section 1 without the precedence over the generated skills, stated for both rules
+ok   AGENTS.md: rules moved out of section 1
+test-template-scripts: 220/224 passed

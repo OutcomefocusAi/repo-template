@@ -2,12 +2,12 @@
 
 ## 1. Preconditions
 
-- [ ] 1.1 Verify Woody's approval record (his words of 2026-12-14 9:35 AM AZ, relayed by Chief of Staff) is in `proposal.md` with how, where and when it was given, and that the commit holding it is on the branch before any other task starts.
-- [ ] 1.2 Re-check upstream on the day of apply: `npm view @fission-ai/openspec dist-tags.latest` is still 2.4.1, its publish time is 2026-12-12T21:06:54.590Z, `engines.node` is `>=22.20.0`, license MIT, the CI install with `--before=2026-12-13T00:00:00Z` into an empty prefix prints `openspec --version` 2.4.1, and Ponytail `5cc61361772831d090f2f4c37129580d3be692ff` describes as `v5.4.0-3-g5cc6136` with only `skills/ponytail-review/SKILL.md` changed among the vendored paths since `ebd8654`; save the output in `evidence/`. If anything moved, stop and report.
+- [x] 1.1 Verify Woody's approval record (his words of 2026-12-14 9:35 AM AZ, relayed by Chief of Staff) is in `proposal.md` with how, where and when it was given, and that the commit holding it is on the branch before any other task starts.
+- [x] 1.2 Re-check upstream on the day of apply: `npm view @fission-ai/openspec dist-tags.latest` is still 2.4.1, its publish time is 2026-12-12T21:06:54.590Z, `engines.node` is `>=22.20.0`, license MIT, the CI install with `--before=2026-12-13T00:00:00Z` into an empty prefix prints `openspec --version` 2.4.1, and Ponytail `5cc61361772831d090f2f4c37129580d3be692ff` describes as `v5.4.0-3-g5cc6136` with only `skills/ponytail-review/SKILL.md` changed among the vendored paths since `ebd8654`; save the output in `evidence/`. If anything moved, stop and report.
 
 ## 2. Self-tests first
 
-- [ ] 2.1 In `scripts/test-template-scripts.sh`, expect 11 generated files, add the deleted and edited `references/project-config.md` cases (design.md decision 5) and the `AGENTS.md` rule cases (decision 4). Run against the unchanged 2.3.0 tree, verify the count, `project-config.md` and repository `AGENTS.md` rule cases fail while the scratch-copy cases behave as specified, save the output in `evidence/2.1-failing-self-tests.txt`, and commit as `test(ci): ... (#60)`.
+- [x] 2.1 In `scripts/test-template-scripts.sh`, expect 11 generated files, add the deleted and edited `references/project-config.md` cases (design.md decision 5) and the `AGENTS.md` rule cases (decision 4). Run against the unchanged 2.3.0 tree, verify the count, `project-config.md` and repository `AGENTS.md` rule cases fail while the scratch-copy cases behave as specified, save the output in `evidence/2.1-failing-self-tests.txt`, and commit as `test(ci): ... (#60)`.
 
 ## 3. Apply
 
