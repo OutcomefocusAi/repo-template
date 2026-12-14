@@ -700,18 +700,28 @@ expect 0 "release state: this repository" release_state "$root"
 # openspec/config.yaml need the user's approval of the exact wording, and a recovery: agent fix runs
 # only when it is non-destructive and reported. agents_rules prints each missing rule and exits 1.
 agents_rule_list=(
-  "1|config-edit approval rule|show the user the exact wording of the edit and wait for the user's approval of that wording before editing it, even when the request was clear"
-  "1|recovery: agent non-destructive limit|only when it deletes, overwrites or discards nothing"
-  "1|recovery: agent report|report to the user the exact command it ran and its result"
-  "1|recovery: agent fallback to recovery: user|treat it as \`recovery: user\`"
-  "2|precedence over the generated skills, stated for both rules|This rule takes precedence over the generated skills."
+  "1|config-edit approval rule|Not here: before adding or changing anything in \`openspec/config.yaml\` (or \`config.yml\`), an agent must show the user the exact wording of the edit and wait for the user's approval of that wording before editing it, even when the request was clear."
+  "1\$|config-edit rule precedence over the generated skills|The edit is still a configuration change, so it also goes through OpenSpec as non-trivial work. This rule takes precedence over the generated skills."
+  "1|recovery: agent non-destructive limit|Here an agent may run such a fix only when it deletes, overwrites or discards nothing (for example, creating a missing directory)."
+  "1|recovery: agent report|It must then report to the user the exact command it ran and its result."
+  "1|recovery: agent fallback to recovery: user|If the fix would delete, overwrite or discard anything (for example \`rm\`, \`git checkout --\`, \`git reset\`, \`git clean\`, a \`--force\` flag, or replacing a file), or the agent cannot tell, it must treat it as \`recovery: user\`: stop and show the user the error and its \`fix\`."
+  "1\$|recovery rule precedence over the generated skills|stop and show the user the error and its \`fix\`. This rule takes precedence over the generated skills."
 )
+# Each entry is count|name|phrase. The phrases are whole sentences, so "must", the scope words
+# ("adding or changing", "(or \`config.yml\`)", "or the agent cannot tell") and the examples are
+# part of what is checked. A count ending in $ also needs the phrase to end its line, so nothing
+# can follow the precedence sentence of a rule (each rule is one line of AGENTS.md).
 agents_rules() { # AGENTS.md-path
   local sec entry want name phrase n miss=0
   sec=$(awk '/^## 1\. /{on=1; next} /^## /{on=0} on' "$1")   # section 1 ends at the next level-2 heading
   for entry in "${agents_rule_list[@]}"; do
     want=${entry%%|*}; name=${entry#*|}; phrase=${name#*|}; name=${name%%|*}
-    n=$(grep -cF -- "$phrase" <<<"$sec" || true)
+    if [ "${want%\$}" != "$want" ]; then
+      want=${want%\$}
+      n=$(P="$phrase" awk 'BEGIN { p = ENVIRON["P"] } length($0) >= length(p) && substr($0, length($0) - length(p) + 1) == p { c++ } END { print c + 0 }' <<<"$sec")
+    else
+      n=$(P="$phrase" awk 'BEGIN { p = ENVIRON["P"] } index($0, p) { c++ } END { print c + 0 }' <<<"$sec")
+    fi
     if [ "$n" -lt "$want" ]; then echo "AGENTS.md section 1 lacks the $name: \"$phrase\""; miss=1; fi
   done
   [ "$miss" -eq 0 ] && echo "AGENTS.md section 1 holds the config-edit and recovery: agent rules"
