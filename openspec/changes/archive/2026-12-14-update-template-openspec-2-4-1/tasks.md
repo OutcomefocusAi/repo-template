@@ -20,7 +20,7 @@
 - [x] 4.1 Run `openspec validate --all --strict` at 2.4.1, `scripts/test-template-scripts.sh`, every `scripts/check-*.sh` (the generated-skills check with OpenSpec 2.4.1), actionlint, gitleaks over the full history, `scripts/check-commits.sh` and `git diff --check`; verify all pass and save the output in `evidence/`.
 - [x] 4.2 Copy the mutation driver from the archived 2.3.0 change into `evidence/mutants.sh`, correct its header and add the mutants of design.md decision 7, run it on the branch head, and verify every mutant is killed; save the result in `evidence/`.
 - [x] 4.3 Run the Ponytail review (now at `5cc6136`) on `git diff main...HEAD`, fix every must-fix finding, and save the review in `evidence/`.
-- [ ] 4.4 With every other task checked and the pull request open with green `template-checks` and `project`, archive the change with `openspec archive update-template-openspec-2-4-1` (no `--yes`) as the last commit on the branch, verify `openspec validate --all --strict` passes after archive and the merged specs hold the modified requirements, and rerun the suite on that head.
+- [x] 4.4 With every other task checked and the pull request open with green `template-checks` and `project`, archive the change with `openspec archive update-template-openspec-2-4-1` (no `--yes`) as the last commit on the branch, verify `openspec validate --all --strict` passes after archive and the merged specs hold the modified requirements, and rerun the suite on that head.
 
 ## Workflow follow-up
 
