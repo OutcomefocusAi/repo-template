@@ -59,5 +59,5 @@ OpenSpec-generated skills SHALL live in `.agents/skills/openspec/` and `.agents/
 - **THEN** `AGENTS.md` section 1 lets the agent run the fix only when it deletes, overwrites or discards nothing, requires it to report to the user the exact command it ran and the result, treats any fix that would delete, overwrite or discard anything as `recovery: user` (stop and show the user the error and its `fix`), and states that this rule takes precedence over the generated skills
 
 #### Scenario: AGENTS.md rule that outranks the generated skills is removed
-- **WHEN** section 1 of `AGENTS.md` no longer contains the config-edit approval rule, or no longer contains the non-destructive `recovery: agent` rule (its non-destructive limit, its report, or its `recovery: user` fallback)
+- **WHEN** section 1 of `AGENTS.md` (up to the next level-2 heading) no longer contains the config-edit approval rule, the non-destructive `recovery: agent` rule (its non-destructive limit, its report, or its `recovery: user` fallback), or the statement for each rule that it takes precedence over the generated skills, including when the rules are moved to a later section or under their own level-2 heading
 - **THEN** the template self-test fails and names the rule that is missing

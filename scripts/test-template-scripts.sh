@@ -727,7 +727,8 @@ ar() { # expected-exit description agents-md expected-text...
     echo "FAIL $name ($why)"; sed 's/^/     /' "$scratch/out"; fails=$((fails + 1)); fi
 }
 ar_drop() { # name phrase: a copy of AGENTS.md with the first occurrence of phrase removed
-  perl -pe 'BEGIN { $p = shift } $d ||= s/\Q$p\E//' "$2" "$root/AGENTS.md" > "$scratch/agents-$1.md"
+  P="$2" awk '!d && (i = index($0, ENVIRON["P"])) { $0 = substr($0, 1, i - 1) substr($0, i + length(ENVIRON["P"])); d = 1 } 1' \
+    "$root/AGENTS.md" > "$scratch/agents-$1.md"
   echo "$scratch/agents-$1.md"
 }
 ar 0 "AGENTS.md: section 1 holds the rules that outrank the generated skills" "$root/AGENTS.md" "holds the config-edit and recovery: agent rules"
@@ -735,10 +736,10 @@ for entry in "${agents_rule_list[@]}"; do
   rule=${entry#*|}; phrase=${rule#*|}; rule=${rule%%|*}
   ar 1 "AGENTS.md: section 1 without the $rule" "$(ar_drop "${rule//[^a-z]/}" "$phrase")" "lacks the $rule"
 done
-perl -ne 'if (/This rule takes precedence over the generated skills\./) { push @m, $_ } else { print } END { print "\n## 99. Moved\n\n", @m }' \
+awk '/This rule takes precedence over the generated skills\./ { m = m $0 "\n"; next } 1; END { printf "\n## 99. Moved\n\n%s", m }' \
   "$root/AGENTS.md" > "$scratch/agents-moved.md"
 ar 1 "AGENTS.md: rules moved out of section 1" "$scratch/agents-moved.md" "lacks the config-edit approval rule" "lacks the recovery: agent report"
-perl -pe 's/^(From OpenSpec 2\.4 the router sends)/## Rules from OpenSpec 2.4\n\n$1/' "$root/AGENTS.md" > "$scratch/agents-subhead.md"
+awk '/^From OpenSpec 2\.4 the router sends/ { print "## Rules from OpenSpec 2.4"; print "" } 1' "$root/AGENTS.md" > "$scratch/agents-subhead.md"
 ar 1 "AGENTS.md: rules under an unnumbered level-2 heading after section 1 starts" "$scratch/agents-subhead.md" "lacks the config-edit approval rule"
 
 echo "test-template-scripts: $((total - fails))/$total passed"
