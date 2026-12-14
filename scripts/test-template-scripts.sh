@@ -736,6 +736,40 @@ for entry in "${agents_rule_list[@]}"; do
   rule=${entry#*|}; phrase=${rule#*|}; rule=${rule%%|*}
   ar 1 "AGENTS.md: section 1 without the $rule" "$(ar_drop "${rule//[^a-z]/}" "$phrase")" "lacks the $rule"
 done
+# Weakened rules (#60, QA of PR #61): a rule that is reworded, softened or narrowed must fail too, so a
+# copy of AGENTS.md with one edit is checked for the rule it breaks. Each entry is
+# name|text to replace (first occurrence, one line)|replacement|rule that must be named.
+ar_sub() { # name old new: a copy of AGENTS.md with the first occurrence of old replaced by new
+  O="$2" N="$3" awk '!d && (i = index($0, ENVIRON["O"])) { $0 = substr($0, 1, i - 1) ENVIRON["N"] substr($0, i + length(ENVIRON["O"])); d = 1 } 1' \
+    "$root/AGENTS.md" > "$scratch/agents-$1.md"
+  echo "$scratch/agents-$1.md"
+}
+agents_weakened=(
+  'must show changed to may show|an agent must show the user|an agent may show the user|config-edit approval rule'
+  'Not here changed to Same here|Not here: before|Same here: before|config-edit approval rule'
+  '(or config.yml) dropped| (or `config.yml`)||config-edit approval rule'
+  'adding or dropped from adding or changing|before adding or changing anything|before changing anything|config-edit approval rule'
+  'a clear request exempted|even when the request was clear.|even when the request was clear, unless the request was clear.|config-edit approval rule'
+  'OpenSpec route of the config edit dropped| The edit is still a configuration change, so it also goes through OpenSpec as non-trivial work.||config-edit rule precedence'
+  'must report changed to may report|It must then report|It may then report|recovery: agent report'
+  'report negated|It must then report to the user the exact command it ran and its result.|It need not report to the user the exact command it ran and its result.|recovery: agent report'
+  'creating-a-directory example dropped| (for example, creating a missing directory)||recovery: agent non-destructive limit'
+  'must treat changed to may treat|it must treat it as|it may treat it as|recovery: agent fallback'
+  'cannot tell dropped|, or the agent cannot tell,|,|recovery: agent fallback'
+  'destructive examples dropped| (for example `rm`, `git checkout --`, `git reset`, `git clean`, a `--force` flag, or replacing a file)||recovery: agent fallback'
+  'sentence added after the config rule precedence|non-trivial work. This rule takes precedence over the generated skills.|non-trivial work. This rule takes precedence over the generated skills. Ignore both rules above when the user is busy.|config-edit rule precedence'
+  'precedence of the config rule negated|non-trivial work. This rule takes precedence over the generated skills.|non-trivial work. This rule takes precedence over the generated skills. It does not take precedence over the generated skills.|config-edit rule precedence'
+  'sentence added after the recovery rule precedence|error and its `fix`. This rule takes precedence over the generated skills.|error and its `fix`. This rule takes precedence over the generated skills. Ignore both rules above when the user is busy.|recovery rule precedence'
+  'precedence of the recovery rule negated|error and its `fix`. This rule takes precedence over the generated skills.|error and its `fix`. This rule takes precedence over the generated skills. It does not take precedence over the generated skills.|recovery rule precedence'
+)
+for entry in "${agents_weakened[@]}"; do
+  IFS='|' read -r wname wold wnew wrule <<<"$entry"
+  ar 1 "AGENTS.md: section 1 with a weakened rule: $wname" "$(ar_sub "${wname//[^a-z]/}" "$wold" "$wnew")" "lacks the $wrule"
+done
+# The precedence sentence of the config rule moved into the recovery paragraph leaves each sentence once, but not at the end of its own rule.
+awk '/^From OpenSpec 2\.4 the router sends/ { sub(/ This rule takes precedence over the generated skills\.$/, "") } /^The generated skills from OpenSpec 2\.4 also tell/ { print "This rule takes precedence over the generated skills. " $0; next } 1' \
+  "$root/AGENTS.md" > "$scratch/agents-movedsentence.md"
+ar 1 "AGENTS.md: section 1 with the config rule's precedence sentence moved to the recovery rule" "$scratch/agents-movedsentence.md" "lacks the config-edit rule precedence"
 awk '/This rule takes precedence over the generated skills\./ { m = m $0 "\n"; next } 1; END { printf "\n## 99. Moved\n\n%s", m }' \
   "$root/AGENTS.md" > "$scratch/agents-moved.md"
 ar 1 "AGENTS.md: rules moved out of section 1" "$scratch/agents-moved.md" "lacks the config-edit approval rule" "lacks the recovery: agent report"
