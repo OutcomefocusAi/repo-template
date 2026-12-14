@@ -20,6 +20,10 @@ The generated router skill (`.agents/skills/openspec/SKILL.md`) may pick the ski
 
 The generated skills from OpenSpec 2.3 also run project lifecycle actions (the `lifecycle` key in `openspec/config.yaml`) before or after creating, applying, or archiving a change. This template configures none, so those steps are skipped. Adding lifecycle actions is a configuration change that needs its own OpenSpec change, and an action never overrides a step, stop, or owner approval in this section.
 
+From OpenSpec 2.4 the router sends any edit to `openspec/config.yaml` through its `references/project-config.md`, which says a clear request needs no further approval. Not here: before adding or changing anything in `openspec/config.yaml` (or `config.yml`), an agent must show the user the exact wording of the edit and wait for the user's approval of that wording before editing it, even when the request was clear. The edit is still a configuration change, so it also goes through OpenSpec as non-trivial work. This rule takes precedence over the generated skills.
+
+The generated skills from OpenSpec 2.4 also tell agents to run the `fix` of an OpenSpec JSON error marked `recovery: agent` and then retry. Here an agent may run such a fix only when it deletes, overwrites or discards nothing (for example, creating a missing directory). It must then report to the user the exact command it ran and its result. If the fix would delete, overwrite or discard anything (for example `rm`, `git checkout --`, `git reset`, `git clean`, a `--force` flag, or replacing a file), or the agent cannot tell, it must treat it as `recovery: user`: stop and show the user the error and its `fix`. This rule takes precedence over the generated skills.
+
 Steps, in order:
 
 1. **Explore (optional).** Think through the problem before committing to a plan. Skill: `.agents/skills/openspec-explore/SKILL.md`

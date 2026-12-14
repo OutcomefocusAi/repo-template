@@ -1,0 +1,11 @@
+# 4.2 finding: section 1 ended only at a numbered level-2 heading, so rules moved under an unnumbered '## ' heading still counted. New case shown failing with the old section-end rule, then passing with the fix. 2026-12-14 09:45 MST
+$ scripts/test-template-scripts.sh with the old rule /^## [0-9]+\. / | grep -E "^FAIL" -A3; tail -n1
+exit 1
+FAIL AGENTS.md: rules under an unnumbered level-2 heading after section 1 starts (exit 0, expected 1)
+     AGENTS.md section 1 holds the config-edit and recovery: agent rules
+test-template-scripts: 224/225 passed
+test-template-scripts: 224/225 passed
+$ scripts/test-template-scripts.sh with the fix /^## / | grep -E "^FAIL|unnumbered"; tail -n1
+exit 0
+ok   AGENTS.md: rules under an unnumbered level-2 heading after section 1 starts
+test-template-scripts: 225/225 passed

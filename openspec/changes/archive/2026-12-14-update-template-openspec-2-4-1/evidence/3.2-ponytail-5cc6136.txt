@@ -1,0 +1,112 @@
+# 3.2 Ponytail re-vendor at 5cc61361772831d090f2f4c37129580d3be692ff on 60-update-template-openspec-2-4-1 (from 95c0f88), 2026-12-14 09:43 MST
+# upstream clone of https://github.com/DietrichGebert/ponytail, fetched 2026-12-14
+$ git rev-parse origin/main; git describe --tags 5cc6136; git describe --tags ebd8654
+5cc61361772831d090f2f4c37129580d3be692ff
+v5.4.0-3-g5cc6136
+v5.3.3-4-gebd8654
+$ git log --format="%h %ad %s" ebd8654..5cc6136 -- skills/ponytail skills/ponytail-review skills/ponytail-audit LICENSE
+c11c373 2026-12-12T00:23:56+01:00 fix(skills): check the values next to every limit in review (#1634)
+$ git diff ebd8654 5cc6136 -- skills/ponytail skills/ponytail-review skills/ponytail-audit LICENSE
+diff --git a/skills/ponytail-review/SKILL.md b/skills/ponytail-review/SKILL.md
+index a50e3ac..5e48062 100644
+--- a/skills/ponytail-review/SKILL.md
++++ b/skills/ponytail-review/SKILL.md
+@@ -31,7 +31,9 @@ This is a report the user asked for, so give it in full.
+
+ 1. **Bug:** wrong result, crash, missed edge case (empty, zero, last item,
+    rounding, time zones), a caller broken by the change, a fix applied in one
+-   caller while the shared function stays broken.
++   caller while the shared function stays broken. At every limit, try the
++   values just below and just above it, and check each result against the
++   rule the code itself follows, not only against the ticket's examples.
+ 2. **Risk:** security holes (injection, weak randomness, secrets, missing
+    checks on input from users), data loss (errors swallowed, writes in the
+    wrong order, no transaction).
+$ SHA-256: upstream at 5cc6136 | vendored copy | recorded in SOURCE.md
+ponytail/SKILL.md 9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509 9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509 9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509 agree
+ponytail/LICENSE fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab agree
+ponytail-review/SKILL.md d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da agree
+ponytail-review/LICENSE fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab agree
+ponytail-audit/SKILL.md 2b3223a02c386d1263e1b08343cb8eb3a53e444cdafb1d79e26c8ec2a8fcad28 2b3223a02c386d1263e1b08343cb8eb3a53e444cdafb1d79e26c8ec2a8fcad28 2b3223a02c386d1263e1b08343cb8eb3a53e444cdafb1d79e26c8ec2a8fcad28 agree
+ponytail-audit/LICENSE fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab agree
+$ git diff -- .agents/skills/ponytail*/SOURCE.md TEMPLATE_SOURCE.md
+diff --git a/.agents/skills/ponytail-audit/SOURCE.md b/.agents/skills/ponytail-audit/SOURCE.md
+index 9268f47..1782838 100644
+--- a/.agents/skills/ponytail-audit/SOURCE.md
++++ b/.agents/skills/ponytail-audit/SOURCE.md
+@@ -6,11 +6,11 @@ This folder is a vendored copy of a third-party agent skill. Do not edit `SKILL.
+ |-------|-------|
+ | Upstream repository | https://github.com/DietrichGebert/ponytail |
+ | Upstream path | `skills/ponytail-audit/SKILL.md` |
+-| Pinned commit | `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10` |
+-| Upstream version | 5.3.3 plus four commits, none touching the vendored files (`git describe --tags`: `v5.3.3-4-gebd8654`) |
+-| File at that commit | https://github.com/DietrichGebert/ponytail/blob/ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10/skills/ponytail-audit/SKILL.md |
++| Pinned commit | `5cc61361772831d090f2f4c37129580d3be692ff` |
++| Upstream version | 5.4.0 plus three commits; `SKILL.md` and `LICENSE` unchanged since `ebd8654` (`git describe --tags`: `v5.4.0-3-g5cc6136`) |
++| File at that commit | https://github.com/DietrichGebert/ponytail/blob/5cc61361772831d090f2f4c37129580d3be692ff/skills/ponytail-audit/SKILL.md |
+ | License | MIT, Copyright (c) 2026 DietrichGebert (see `LICENSE` in this folder) |
+-| Date vendored | 2026-11-23 |
++| Date vendored | 2026-12-14 |
+ | Modified | No. `SKILL.md` and `LICENSE` are byte-for-byte copies of the upstream files at the pinned commit. |
+ | SHA-256 of `SKILL.md` | `2b3223a02c386d1263e1b08343cb8eb3a53e444cdafb1d79e26c8ec2a8fcad28` |
+ | SHA-256 of `LICENSE` | `fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab` |
+diff --git a/.agents/skills/ponytail-review/SOURCE.md b/.agents/skills/ponytail-review/SOURCE.md
+index 6af2835..21e2957 100644
+--- a/.agents/skills/ponytail-review/SOURCE.md
++++ b/.agents/skills/ponytail-review/SOURCE.md
+@@ -6,13 +6,13 @@ This folder is a vendored copy of a third-party agent skill. Do not edit `SKILL.
+ |-------|-------|
+ | Upstream repository | https://github.com/DietrichGebert/ponytail |
+ | Upstream path | `skills/ponytail-review/SKILL.md` |
+-| Pinned commit | `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10` |
+-| Upstream version | 5.3.3 plus four commits, none touching the vendored files (`git describe --tags`: `v5.3.3-4-gebd8654`) |
+-| File at that commit | https://github.com/DietrichGebert/ponytail/blob/ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10/skills/ponytail-review/SKILL.md |
++| Pinned commit | `5cc61361772831d090f2f4c37129580d3be692ff` |
++| Upstream version | 5.4.0 plus three commits; `SKILL.md` changed upstream in `c11c373` ("fix(skills): check the values next to every limit in review"), `LICENSE` unchanged since `ebd8654` (`git describe --tags`: `v5.4.0-3-g5cc6136`) |
++| File at that commit | https://github.com/DietrichGebert/ponytail/blob/5cc61361772831d090f2f4c37129580d3be692ff/skills/ponytail-review/SKILL.md |
+ | License | MIT, Copyright (c) 2026 DietrichGebert (see `LICENSE` in this folder) |
+-| Date vendored | 2026-11-23 |
++| Date vendored | 2026-12-14 |
+ | Modified | No. `SKILL.md` and `LICENSE` are byte-for-byte copies of the upstream files at the pinned commit. |
+-| SHA-256 of `SKILL.md` | `33fe4ebe22a460924e5d4a261e223df22e409cc94ab76182bee9fb91a3ef022e` |
++| SHA-256 of `SKILL.md` | `d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da` |
+ | SHA-256 of `LICENSE` | `fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab` |
+
+ ## How to update
+diff --git a/.agents/skills/ponytail/SOURCE.md b/.agents/skills/ponytail/SOURCE.md
+index c5cf99e..f5009cd 100644
+--- a/.agents/skills/ponytail/SOURCE.md
++++ b/.agents/skills/ponytail/SOURCE.md
+@@ -6,11 +6,11 @@ This folder is a vendored copy of a third-party agent skill. Do not edit `SKILL.
+ |-------|-------|
+ | Upstream repository | https://github.com/DietrichGebert/ponytail |
+ | Upstream path | `skills/ponytail/SKILL.md` |
+-| Pinned commit | `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10` |
+-| Upstream version | 5.3.3 plus four commits, none touching the vendored files (`git describe --tags`: `v5.3.3-4-gebd8654`) |
+-| File at that commit | https://github.com/DietrichGebert/ponytail/blob/ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10/skills/ponytail/SKILL.md |
++| Pinned commit | `5cc61361772831d090f2f4c37129580d3be692ff` |
++| Upstream version | 5.4.0 plus three commits; `SKILL.md` and `LICENSE` unchanged since `ebd8654` (`git describe --tags`: `v5.4.0-3-g5cc6136`) |
++| File at that commit | https://github.com/DietrichGebert/ponytail/blob/5cc61361772831d090f2f4c37129580d3be692ff/skills/ponytail/SKILL.md |
+ | License | MIT, Copyright (c) 2026 DietrichGebert (see `LICENSE` in this folder) |
+-| Date vendored | 2026-11-23 |
++| Date vendored | 2026-12-14 |
+ | Modified | No. `SKILL.md` and `LICENSE` are byte-for-byte copies of the upstream files at the pinned commit. |
+ | SHA-256 of `SKILL.md` | `9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509` |
+ | SHA-256 of `LICENSE` | `fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab` |
+diff --git a/TEMPLATE_SOURCE.md b/TEMPLATE_SOURCE.md
+index 5a6491b..ffad506 100644
+--- a/TEMPLATE_SOURCE.md
++++ b/TEMPLATE_SOURCE.md
+@@ -16,7 +16,7 @@ In the template itself this section is blank. A repository created from the temp
+ | Item | Source |
+ | --- | --- |
+ | `AGENTS.md` sections 1 to 12 and `CLAUDE.md` | `OutcomefocusAi/openspec-sandbox` `main`, commit `fd91e3b723a53f6cd47374e6f5ecd9130e879d16` (copied unchanged). Section 13 was added by this template's `bootstrap-repo-template` change. |
+-| `.agents/skills/ponytail/`, `ponytail-review/`, `ponytail-audit/` | https://github.com/DietrichGebert/ponytail at `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10` (`v5.3.3-4-gebd8654`), MIT, vendored 2026-11-23; SHA-256 of each `SKILL.md` and `LICENSE` in each folder's `SOURCE.md` |
++| `.agents/skills/ponytail/`, `ponytail-review/`, `ponytail-audit/` | https://github.com/DietrichGebert/ponytail at `5cc61361772831d090f2f4c37129580d3be692ff` (`v5.4.0-3-g5cc6136`), MIT, vendored 2026-12-14; SHA-256 of each `SKILL.md` and `LICENSE` in each folder's `SOURCE.md` |
+ | `.agents/skills/openspec/` and `.agents/skills/openspec-*/` | Generated by `@fission-ai/openspec` 2.4.1 (`openspec init --scope project --tools agents`, refreshed with `openspec update`), MIT |
+
+ ## Tool pins
+$ scripts/check-ponytail-pin.sh
+check-ponytail-pin: 3 skill(s) agree on 5cc61361772831d090f2f4c37129580d3be692ff (v5.4.0-3-g5cc6136)
+exit 0
+# Precedence check (SOURCE.md "How to update" step 3): the one added instruction in ponytail-review/SKILL.md asks the reviewer to try the values just below and above every limit and to check each result against the rule the code follows. It adds review depth and changes no step, stop or approval. AGENTS.md section 2 still governs the review: run on git diff main...HEAD, the review changes no code, and tests are judged by the section 4 testing standard. No conflict with AGENTS.md sections 1 to 4.

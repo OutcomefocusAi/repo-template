@@ -48,7 +48,7 @@ The CI workflow SHALL run template checks on every run: `openspec validate --all
 - **THEN** CI fails and prints the file, line and version of each record
 
 #### Scenario: Generated skills carry no version stamp
-- **WHEN** the pinned OpenSpec version writes no `generatedBy` line (2.1.x to 2.3.x) and none of the generated skills (the six workflow skills and the `openspec` router) carries one
+- **WHEN** the pinned OpenSpec version writes no `generatedBy` line (2.1.x to 2.4.x) and none of the generated skills (the six workflow skills and the `openspec` router) carries one
 - **THEN** the pin check passes on the install pin and the two `TEMPLATE_SOURCE.md` rows, and the generated-skills check is what proves the skills come from that version
 
 #### Scenario: Stamps on only some generated skills
@@ -72,11 +72,11 @@ The CI workflow SHALL run template checks on every run: `openspec validate --all
 - **THEN** the generated-skills check passes and prints how many generated files matched and the version
 
 #### Scenario: Generated skill edited
-- **WHEN** a generated skill file, including the router's `SKILL.md` or one of its `references/` files, differs from what the pinned version generates (a hand edit to its text, or an added, removed or edited `generatedBy` stamp)
+- **WHEN** a generated skill file, including the router's `SKILL.md` or one of its `references/` files (at 2.4.x `answers.md`, `project-config.md` and `where-things-stand.md`), differs from what the pinned version generates (a hand edit to its text, or an added, removed or edited `generatedBy` stamp)
 - **THEN** CI fails with a `::error file=<path>,line=1::` annotation for that file that says it was edited and gives the fix: run `npx -y @fission-ai/openspec@<pin> update` (or `init --scope project --tools agents --profile core`) and commit the result, or revert the hand edit
 
 #### Scenario: Generated skill file missing
-- **WHEN** a file the pinned version generates is missing from the checkout, including a whole deleted `openspec-*` skill folder, the router's `SKILL.md`, one of its `references/` files or the whole `.agents/skills/openspec/` folder
+- **WHEN** a file the pinned version generates is missing from the checkout, including a whole deleted `openspec-*` skill folder, the router's `SKILL.md`, one of its `references/` files (such as 2.4.x's `references/project-config.md`) or the whole `.agents/skills/openspec/` folder
 - **THEN** CI fails with a `::error file=<path>,line=1::` annotation for each missing file that says it is missing and gives the fix: run `npx -y @fission-ai/openspec@<pin> init --scope project --tools agents --profile core` and commit the result, or restore it from git
 
 #### Scenario: Extra or untracked file in generated skills

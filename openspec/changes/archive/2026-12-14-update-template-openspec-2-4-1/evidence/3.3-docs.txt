@@ -1,0 +1,59 @@
+# 3.3 AGENTS.md rules and 2.4.x text on 60-update-template-openspec-2-4-1 (from c665f50), 2026-12-14 09:43 MST
+$ git diff -- AGENTS.md TEMPLATE_SOURCE.md scripts/check-openspec-pin.sh
+diff --git a/AGENTS.md b/AGENTS.md
+index 88a7841..1b8516e 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -20,6 +20,10 @@ The generated router skill (`.agents/skills/openspec/SKILL.md`) may pick the ski
+
+ The generated skills from OpenSpec 2.3 also run project lifecycle actions (the `lifecycle` key in `openspec/config.yaml`) before or after creating, applying, or archiving a change. This template configures none, so those steps are skipped. Adding lifecycle actions is a configuration change that needs its own OpenSpec change, and an action never overrides a step, stop, or owner approval in this section.
+
++From OpenSpec 2.4 the router sends any edit to `openspec/config.yaml` through its `references/project-config.md`, which says a clear request needs no further approval. Not here: before adding or changing anything in `openspec/config.yaml` (or `config.yml`), an agent must show the user the exact wording of the edit and wait for the user's approval of that wording before editing it, even when the request was clear. The edit is still a configuration change, so it also goes through OpenSpec as non-trivial work. This rule takes precedence over the generated skills.
++
++The generated skills from OpenSpec 2.4 also tell agents to run the `fix` of an OpenSpec JSON error marked `recovery: agent` and then retry. Here an agent may run such a fix only when it deletes, overwrites or discards nothing (for example, creating a missing directory). It must then report to the user the exact command it ran and its result. If the fix would delete, overwrite or discard anything (for example `rm`, `git checkout --`, `git reset`, `git clean`, a `--force` flag, or replacing a file), or the agent cannot tell, it must treat it as `recovery: user`: stop and show the user the error and its `fix`. This rule takes precedence over the generated skills.
++
+ Steps, in order:
+
+ 1. **Explore (optional).** Think through the problem before committing to a plan. Skill: `.agents/skills/openspec-explore/SKILL.md`
+diff --git a/TEMPLATE_SOURCE.md b/TEMPLATE_SOURCE.md
+index ffad506..340196a 100644
+--- a/TEMPLATE_SOURCE.md
++++ b/TEMPLATE_SOURCE.md
+@@ -31,4 +31,4 @@ In the template itself this section is blank. A repository created from the temp
+ | @fission-ai/openspec | 2.4.1 | npm exact version, dependencies resolved with `--before=2026-12-13T00:00:00Z`; needs Node.js 22.20.0 or newer | MIT | `.github/workflows/ci.yml` |
+ | Node.js | 24.22.1 | exact version | MIT | `.github/workflows/ci.yml` |
+
+-CI keeps these records in step. `scripts/check-openspec-pin.sh` fails unless the OpenSpec install pin in `.github/workflows/ci.yml`, both OpenSpec rows in this file and any `generatedBy` stamp in the generated skills name the same exact version; a skill may carry at most one stamp, and stamps must be on every generated skill or on none (2.1.x to 2.3.x write none, so the generated-skills check below is what ties the skills to the pin). `scripts/check-ponytail-pin.sh` fails unless each vendored Ponytail folder's `SOURCE.md` names the same commit and `git describe` string as the Ponytail row above, and the SHA-256 values it records match the vendored `SKILL.md` and `LICENSE`. Update all of them in the same change. The same script scans every workflow (`.github/workflows/*.yml` and `*.yaml`) and composite action (`.github/actions/**/action.yml` and `action.yaml`, at any depth, dot-directories such as `.github/actions/.setup/` included) and fails unless they hold exactly one OpenSpec install line, written exactly `npm install --global --no-fund --no-audit --before=YYYY-MM-DDTHH:MM:SSZ @fission-ai/openspec@<version>` (one cutoff, no option that overrides or exempts it, nothing after the package, inside a literal `run: |` block and not continued from the line before), no other line names `@fission-ai/openspec` in any letter case (no second npm, npx, yarn or pnpm install, and no comment), the cutoff is a real UTC time from 2020-01-01T00:00:00Z up to now and equals the cutoff in the Tool pins row above, and no workflow or composite action sets `npm_config_*` in the environment or writes npm config (`npmrc`, `npm` or `pnpm config set` or `edit`, `npm set`, in any letter case, including the abbreviations `c`, `con`, `conf` and `confi` that npm accepts for `config` and npm options before or after them or before `set`, such as `npm config --location=user set`, `npm --global config set`, `npm conf set` or `npm -g set`), so npm resolves OpenSpec's dependency ranges only to versions published before the cutoff. When bumping the pin, move the cutoff in both places to a past time after the new version's publish (`npm view @fission-ai/openspec time --json`), or the install fails with `ETARGET`. `scripts/check-openspec-skills.sh` fails unless `.agents/skills/.openspec-target` and every file under `.agents/skills/openspec/` (the router skill, 2.2 or later) and `.agents/skills/openspec-*/` are exactly what `openspec init --scope project --tools agents --profile core` generates at the pinned version (run with a temporary `HOME`, so nothing is installed globally) (no edited, missing, extra or untracked file, no symlink, and the same git mode, 100644); to fix drift, run `npx -y @fission-ai/openspec@<pin> init --scope project --tools agents --profile core` (or `update`) and commit the result. `openspec/config.yaml` sets `skillsScope: project`, so `openspec update` at 2.1 or later keeps the skills in this repository and never offers to move them to a global install.
++CI keeps these records in step. `scripts/check-openspec-pin.sh` fails unless the OpenSpec install pin in `.github/workflows/ci.yml`, both OpenSpec rows in this file and any `generatedBy` stamp in the generated skills name the same exact version; a skill may carry at most one stamp, and stamps must be on every generated skill or on none (2.1.x to 2.4.x write none, so the generated-skills check below is what ties the skills to the pin). `scripts/check-ponytail-pin.sh` fails unless each vendored Ponytail folder's `SOURCE.md` names the same commit and `git describe` string as the Ponytail row above, and the SHA-256 values it records match the vendored `SKILL.md` and `LICENSE`. Update all of them in the same change. The same script scans every workflow (`.github/workflows/*.yml` and `*.yaml`) and composite action (`.github/actions/**/action.yml` and `action.yaml`, at any depth, dot-directories such as `.github/actions/.setup/` included) and fails unless they hold exactly one OpenSpec install line, written exactly `npm install --global --no-fund --no-audit --before=YYYY-MM-DDTHH:MM:SSZ @fission-ai/openspec@<version>` (one cutoff, no option that overrides or exempts it, nothing after the package, inside a literal `run: |` block and not continued from the line before), no other line names `@fission-ai/openspec` in any letter case (no second npm, npx, yarn or pnpm install, and no comment), the cutoff is a real UTC time from 2020-01-01T00:00:00Z up to now and equals the cutoff in the Tool pins row above, and no workflow or composite action sets `npm_config_*` in the environment or writes npm config (`npmrc`, `npm` or `pnpm config set` or `edit`, `npm set`, in any letter case, including the abbreviations `c`, `con`, `conf` and `confi` that npm accepts for `config` and npm options before or after them or before `set`, such as `npm config --location=user set`, `npm --global config set`, `npm conf set` or `npm -g set`), so npm resolves OpenSpec's dependency ranges only to versions published before the cutoff. When bumping the pin, move the cutoff in both places to a past time after the new version's publish (`npm view @fission-ai/openspec time --json`), or the install fails with `ETARGET`. `scripts/check-openspec-skills.sh` fails unless `.agents/skills/.openspec-target` and every file under `.agents/skills/openspec/` (the router skill, 2.2 or later) and `.agents/skills/openspec-*/` are exactly what `openspec init --scope project --tools agents --profile core` generates at the pinned version (run with a temporary `HOME`, so nothing is installed globally) (no edited, missing, extra or untracked file, no symlink, and the same git mode, 100644); to fix drift, run `npx -y @fission-ai/openspec@<pin> init --scope project --tools agents --profile core` (or `update`) and commit the result. `openspec/config.yaml` sets `skillsScope: project`, so `openspec update` at 2.1 or later keeps the skills in this repository and never offers to move them to a global install.
+diff --git a/scripts/check-openspec-pin.sh b/scripts/check-openspec-pin.sh
+index a3b2468..2edd8cf 100755
+--- a/scripts/check-openspec-pin.sh
++++ b/scripts/check-openspec-pin.sh
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env bash
+ # Fails unless every record of the pinned OpenSpec version names the same exact version:
+ #   - the generatedBy stamp in .agents/skills/openspec/SKILL.md (the router, 2.2 or later) and each
+-#     .agents/skills/openspec-*/SKILL.md, where the pinned version writes one (2.1.x to 2.3.x write
++#     .agents/skills/openspec-*/SKILL.md, where the pinned version writes one (2.1.x to 2.4.x write
+ #     none): at most one per skill, and on every skill or on none
+ #   - the @fission-ai/openspec@<version> install line in the scanned files: .github/workflows/*.yml
+ #     and *.yaml, and composite actions .github/actions/**/action.yml and action.yaml at any depth,
+$ scripts/test-template-scripts.sh | grep -E "^(FAIL|ok   AGENTS.md)"; tail -n1
+exit 0
+ok   AGENTS.md: section 1 holds the rules that outrank the generated skills
+ok   AGENTS.md: section 1 without the config-edit approval rule
+ok   AGENTS.md: section 1 without the recovery: agent non-destructive limit
+ok   AGENTS.md: section 1 without the recovery: agent report
+ok   AGENTS.md: section 1 without the recovery: agent fallback to recovery: user
+ok   AGENTS.md: section 1 without the precedence over the generated skills, stated for both rules
+ok   AGENTS.md: rules moved out of section 1
+test-template-scripts: 224/224 passed
+$ scripts/check-em-dash.sh
+check-em-dash: no em dashes in hand-written files
+exit 0
+$ rg -n "2\.1\.x to 2\.3\.x|10 generated" -g "!openspec/specs/**" -g "!openspec/changes/archive/**" -g "!openspec/changes/update-template-openspec-2-4-1/**" .
+exit 1
+$ rg -n "2\.1\.x to 2\.3\.x|for 2\.3\.0" openspec/specs   (replaced by the spec deltas at archive)
+openspec/specs/supply-chain-security/spec.md:61:- **THEN** it states the pinned version's `engines.node` minimum (Node.j
+openspec/specs/agent-guidance/spec.md:103:- **THEN** all of them name the same exact OpenSpec version, and the skills ar
+openspec/specs/continuous-integration/spec.md:51:- **WHEN** the pinned OpenSpec version writes no `generatedBy` line (2.

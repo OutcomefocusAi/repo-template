@@ -1,0 +1,57 @@
+# 4.3 Ponytail review (ponytail-review/SKILL.md at 5cc6136, level full) of git diff main...HEAD
+# Reviewed head: d91c4d9183c64abfc57c79a93cab257108a03e2e (base b09474cc9924ac27c97f6efc3b3667a21e22b3f9), 2026-12-14 MST.
+# Read beyond the diff: AGENTS.md sections 1 to 4, scripts/check-openspec-skills.sh, scripts/check-ponytail-pin.sh
+# (describe_in and the SHA-256 reads), the skills() and expect() harness in scripts/test-template-scripts.sh,
+# .github/workflows/ci.yml (template-checks on ubuntu-24.04), the 2.4.1 router and project-config.md text.
+# Expected load: one agent or CI job at a time on a small repository; no service, no concurrency.
+
+What this change does: It moves the template from OpenSpec 2.3.0 to 2.4.1 (pin, cutoff, 11 regenerated skill
+files) and Ponytail from ebd8654 to 5cc6136 (one review instruction). It adds two AGENTS.md section 1 rules that
+override looser 2.4.1 skill text (config edits need approval of the exact wording; recovery: agent fixes only when
+non-destructive and reported), and self-tests that fail when those rules or the new project-config.md drift.
+
+Boundary checks (the new 5cc6136 instruction: values just below and above each limit):
+- Cutoff 2026-12-13T00:00:00Z vs publish 2026-12-12T21:06:54.590Z: 21:00:00Z (below) fails with ETARGET, the cutoff
+  installs 2.4.1 (evidence 1.2); check-openspec-pin.sh rejects a cutoff after "now" and the cutoff is in the past.
+- Generated file count: the match case asserts exactly 11; 10 (2.3.0 tree) failed first (evidence 2.1).
+- Precedence sentence count: required 2 in section 1; 1 fails (m40, m41, and the self-test case), 2 passes.
+- Section 1 boundary: rules just after the section (## 99.) fail; rules under an unnumbered "## " heading inside the
+  section failed to be caught by the first section-end rule (finding 1, fixed); rules inside section 1 pass.
+- Phrase removal: first occurrence only; for single-occurrence phrases that is the whole phrase.
+
+Findings
+
+Must fix: none.
+
+Should fix:
+1. **Rules under an unnumbered heading still counted** (scripts/test-template-scripts.sh, agents_rules)
+   - What this is: The self-test reads section 1 of AGENTS.md and checks the two rules are there.
+   - Problem: Section 1 ended only at a heading like "## 2. ", so "## Rules" placed inside section 1 with the rules
+     under it still passed, although those rules no longer sit in section 1.
+   - Fix: End section 1 at any level-2 heading. Done in d91c4d9, with a new case that failed first (224/225) and
+     passes after (225/225), evidence/4.2-section-end-failing-first.txt.
+   - If we skip it: A reorganised AGENTS.md could move the rules out of section 1 without CI noticing.
+2. **New tool in the self-test** (scripts/test-template-scripts.sh, ar_drop and the moved and heading fixtures)
+   - What this is: Three fixtures build scratch copies of AGENTS.md with a phrase removed or lines moved.
+   - Problem: They used perl, which no other self-test uses; the test already relies on awk, sed, jq and git.
+   - Fix: Use awk (index and substr for a literal phrase, so no regex escaping). Done after this review; all eight
+     AGENTS.md cases still pass and the mutation pass is rerun on the new head.
+   - If we skip it: A derived repository's CI image without perl would fail the self-test for a reason unrelated to
+     its change.
+3. **Design and spec text behind the implementation** (design.md decisions 4 and 7, agent-guidance delta)
+   - What this is: The change's own description of the self-test.
+   - Problem: design.md said four phrases and one section case; the test checks five phrases (the precedence
+     sentence twice) and two section cases, and the spec scenario did not name the precedence sentence or moved rules.
+   - Fix: Update design.md decisions 4 and 7 and the "AGENTS.md rule ... is removed" scenario; validate --strict.
+   - If we skip it: QA and later maintainers read a spec that under-describes what CI enforces.
+
+Nice to have: none.
+
+Checked with no finding: generated files byte-identical to real 2.4.1 (check-openspec-skills, 11 files); the three
+SOURCE.md files and TEMPLATE_SOURCE.md row agree and the SHA-256 values match upstream (evidence 3.2); the review
+"Upstream version" text keeps `v5.4.0-3-g5cc6136` as the last backticked v-string, which is what describe_in reads;
+AGENTS.md wording matches the 2.4.1 router (it routes config edits to references/project-config.md) and the
+recovery text in all six workflow skills and the router; openspec/config.yaml unchanged; no em dashes.
+
+Verdict: fix 1, 2 and 3 first (1 done in d91c4d9; 2 and 3 in the next commit).
+Not checked: a live agent following the 2.4.1 skills with these AGENTS.md rules.

@@ -1,0 +1,64 @@
+# 1.2 upstream re-check, 2026-12-14 09:40 MST
+$ npm view @fission-ai/openspec dist-tags.latest
+2.4.1
+$ npm view @fission-ai/openspec time (2.3.0 and later)
+modified 2026-12-12T21:06:54.952Z
+2.3.0 2026-12-02T23:50:10.174Z
+2.4.0 2026-12-11T22:54:32.850Z
+2.4.1 2026-12-12T21:06:54.590Z
+$ npm view @fission-ai/openspec@2.4.1 license engines.node dependencies.skills dist.integrity
+license = 'MIT'
+engines.node = '>=22.20.0'
+dependencies.skills = '1.9.1'
+dist.integrity = 'sha512-sHQEVw9/o4K4CVLONr8kt2zIAUqruOw8snOz7AS4SdaXuecGLLJgkyO0/GXC5pD6ad2SLltXkm57+Cs4gGlI+A=='
+$ npm view @fission-ai/openspec@2.3.0 dependencies.skills
+1.9.0
+$ npm install --global --prefix <empty scratch prefix> --no-fund --no-audit --before=2026-12-13T00:00:00Z @fission-ai/openspec@2.4.1   (the CI line plus a scratch prefix)
+
+added 66 packages in 2s
+$ openspec --version
+2.4.1
+$ npm ls (skills, cross-spawn)
+/workspace/tmp/os241/prefix-12/lib
+└─┬ @fission-ai/openspec@2.4.1
+  ├── cross-spawn@7.1.2
+  └── skills@1.9.1
+
+$ npm audit --omit=dev in a scratch project with only a lockfile for @fission-ai/openspec@2.4.1 resolved with the same --before cutoff (informational; tail, U+2014 and U+2192 in advisory titles replaced with - and ->)
+node-tar: Archive framing differential from PAX size still being applied to GNU/PAX meta entries via ReadEntry and related size/precedence inconsistencies - https://github.com/advisories/GHSA-qv2w-fc3h-pm27
+node-tar: ReadEntry pending PAX size reapplication permits metadata-body file smuggling  - https://github.com/advisories/GHSA-p96f-8xj2-g85p
+node-tar: Newline injection in PAX extended-header records enables entry-attribute forgery (path overwrite -> npm postinstall RCE on Windows) - https://github.com/advisories/GHSA-mpg7-vg3p-wc3m
+node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser entries, bypassing strict-mode validation - https://github.com/advisories/GHSA-ffhw-4r4q-5cwv
+node-tar: A small archive exhausts memory or CPU through path-reservation bookkeeping - https://github.com/advisories/GHSA-7c32-79xj-j3jp
+node-tar crashes the process with an uncaught exception on a 4-byte zstd magic header when the Node runtime lacks native zstd - https://github.com/advisories/GHSA-72fp-85cc-g945
+node-tar PathReservations.getDirs() quadratic memory amplification via unbounded symlink linkpath depth - uncatchable OOM process kill - https://github.com/advisories/GHSA-xm6h-2993-3ch9
+node-tar: Decompression within the ratio limit is buffered in memory without backpressure, and zero-size entries queue without bound - https://github.com/advisories/GHSA-9hmx-4f52-v64x
+node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio - https://github.com/advisories/GHSA-9239-v992-p74f
+node-tar async extract: deep symlink linkpath reaches quadratic getDirs, causing uncatchable heap-exhaustion DoS - https://github.com/advisories/GHSA-5qxq-cgm8-6j7r
+node-tar: Uncapped linkpath drives quadratic getDirs in async path reservation causing uncatchable OOM DoS - https://github.com/advisories/GHSA-343g-5v7x-x325
+fix available via `npm audit fix --force`
+Will install @fission-ai/openspec@2.0.0, which is a breaking change
+node_modules/tar
+  skills  1.8.1 - 1.10.1
+  Depends on vulnerable versions of tar
+  node_modules/skills
+    @fission-ai/openspec  >=2.1.0
+    Depends on vulnerable versions of skills
+    node_modules/@fission-ai/openspec
+
+3 high severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+$ install with a cutoff before the publish (2026-12-12T21:00:00Z)
+npm error notarget No matching version found for @fission-ai/openspec@2.4.1 with a date before 12/12/2026, 2:00:00 PM.
+$ Ponytail: git rev-parse origin/main; git describe --tags 5cc6136
+5cc61361772831d090f2f4c37129580d3be692ff
+v5.4.0-3-g5cc6136
+$ git diff --stat ebd8654 5cc6136 -- skills/ponytail skills/ponytail-review skills/ponytail-audit LICENSE
+ skills/ponytail-review/SKILL.md | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+$ head -3 LICENSE at 5cc6136
+MIT License
+
+Copyright (c) 2026 DietrichGebert
