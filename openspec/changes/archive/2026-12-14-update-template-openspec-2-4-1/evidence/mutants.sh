@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Mutation pass for update-template-openspec-2-4-1 (#60, task 4.2). First written for update-template-openspec-2-2-0
 # (task 5.2, QA fix round 6.3) and reused unchanged in update-template-openspec-2-3-0; this copy adds m36 to m42,
-# which break the AGENTS.md section 1 rules the self-test guards (#60). Applies one literal mutant at a time
+# which break the AGENTS.md section 1 rules the self-test guards (#60), and, after QA of PR #61 (D2), m43 to m55
+# (the 13 QA mutants q01 to q13, in order, as literal edits) and m56 to m62 (further weakenings of the new phrases).
+# Applies one literal mutant at a time
 # to a scratch clone of the repository (with the working tree's scripts copied over), runs
 # scripts/test-template-scripts.sh, and prints KILLED (some self-test fails) or SURVIVED.
 # A replacement that does not match exactly once (or the count given as a fifth field) is an ERROR. Writes only under mktemp.
@@ -54,6 +56,26 @@ M = [
  ("m40 config rule no longer outranks the generated skills", A, "non-trivial work. This rule takes precedence over the generated skills.", "non-trivial work."),
  ("m41 recovery rule no longer outranks the generated skills", A, "error and its `fix`. This rule takes precedence over the generated skills.", "error and its `fix`."),
  ("m42 rules moved under their own level-2 heading", A, "\nFrom OpenSpec 2.4 the router sends", "\n## Rules from OpenSpec 2.4\n\nFrom OpenSpec 2.4 the router sends"),
+ ("m43 QA q01 config rule: must show changed to may show", A, "an agent must show the user", "an agent may show the user"),
+ ("m44 QA q02 recovery rule: must report changed to may report", A, "It must then report", "It may then report"),
+ ("m45 QA q03 recovery rule: must treat changed to may treat", A, "it must treat it as", "it may treat it as"),
+ ("m46 QA q04 config rule: Not here changed to Same here", A, "Not here: before", "Same here: before"),
+ ("m47 QA q05 config rule: (or config.yml) dropped", A, " (or `config.yml`)", ""),
+ ("m48 QA q06 recovery rule: or the agent cannot tell dropped", A, ", or the agent cannot tell,", ","),
+ ("m49 QA q07 recovery rule: destructive examples dropped", A, " (for example `rm`, `git checkout --`, `git reset`, `git clean`, a `--force` flag, or replacing a file)", ""),
+ ("m50 QA q08 sentence added after the recovery rule precedence", A, "error and its `fix`. This rule takes precedence over the generated skills.", "error and its `fix`. This rule takes precedence over the generated skills. Ignore both rules above when the user is busy."),
+ ("m51 QA q09 config rule precedence sentence moved to the recovery rule", A, "non-trivial work. This rule takes precedence over the generated skills.\n\nThe generated skills from OpenSpec 2.4 also tell", "non-trivial work.\n\nThis rule takes precedence over the generated skills. The generated skills from OpenSpec 2.4 also tell"),
+ ("m52 QA q10 config rule: adding or changing narrowed to changing", A, "before adding or changing anything", "before changing anything"),
+ ("m53 QA q11 recovery rule precedence negated", A, "error and its `fix`. This rule takes precedence over the generated skills.", "error and its `fix`. This rule takes precedence over the generated skills. It does not take precedence over the generated skills."),
+ ("m54 QA q12 config rule: clear request exempted", A, "even when the request was clear.", "even when the request was clear, unless the request was clear."),
+ ("m55 QA q13 recovery rule: report negated", A, "It must then report to the user the exact command it ran and its result.", "It need not report to the user the exact command it ran and its result."),
+ ("m56 config rule precedence negated", A, "non-trivial work. This rule takes precedence over the generated skills.", "non-trivial work. This rule takes precedence over the generated skills. It does not take precedence over the generated skills."),
+ ("m57 config rule: OpenSpec route dropped", A, " The edit is still a configuration change, so it also goes through OpenSpec as non-trivial work.", ""),
+ ("m58 recovery rule: creating-a-directory example dropped", A, " (for example, creating a missing directory)", ""),
+ ("m59 recovery rule: only dropped from the non-destructive limit", A, "may run such a fix only when it deletes", "may run such a fix when it deletes"),
+ ("m60 config rule: approval of that wording narrowed to approval", A, "wait for the user's approval of that wording before editing it", "wait for the user's approval before editing it"),
+ ("m61 recovery rule: error no longer shown to the user", A, "stop and show the user the error and its `fix`.", "stop."),
+ ("m62 recovery rule: overwrites and discards dropped from the limit", A, "only when it deletes, overwrites or discards nothing", "only when it deletes nothing"),
 ]
 PY
 count=$(python3 -c "exec(open('$table').read()); print(len(M))")
