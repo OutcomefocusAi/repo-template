@@ -708,7 +708,7 @@ agents_rule_list=(
 )
 agents_rules() { # AGENTS.md-path
   local sec entry want name phrase n miss=0
-  sec=$(awk '/^## 1\. /{on=1; next} /^## [0-9]+\. /{on=0} on' "$1")
+  sec=$(awk '/^## 1\. /{on=1; next} /^## /{on=0} on' "$1")   # section 1 ends at the next level-2 heading
   for entry in "${agents_rule_list[@]}"; do
     want=${entry%%|*}; name=${entry#*|}; phrase=${name#*|}; name=${name%%|*}
     n=$(grep -cF -- "$phrase" <<<"$sec" || true)
@@ -738,6 +738,8 @@ done
 perl -ne 'if (/This rule takes precedence over the generated skills\./) { push @m, $_ } else { print } END { print "\n## 99. Moved\n\n", @m }' \
   "$root/AGENTS.md" > "$scratch/agents-moved.md"
 ar 1 "AGENTS.md: rules moved out of section 1" "$scratch/agents-moved.md" "lacks the config-edit approval rule" "lacks the recovery: agent report"
+perl -pe 's/^(From OpenSpec 2\.4 the router sends)/## Rules from OpenSpec 2.4\n\n$1/' "$root/AGENTS.md" > "$scratch/agents-subhead.md"
+ar 1 "AGENTS.md: rules under an unnumbered level-2 heading after section 1 starts" "$scratch/agents-subhead.md" "lacks the config-edit approval rule"
 
 echo "test-template-scripts: $((total - fails))/$total passed"
 [ "$fails" -eq 0 ]
