@@ -1,0 +1,72 @@
+# Local verification suite (2026-12-21 08:23 MST)
+# OpenSpec 2.4.1, actionlint 1.7.12, gitleaks 8.30.1, Node v24.24.0, npm 11.21.2
+
+$ openspec validate --all --strict --no-interactive
+✓ spec/agent-guidance
+✓ spec/branch-governance
+✓ spec/change-traceability
+✓ spec/continuous-integration
+✓ spec/preview-deploys
+✓ spec/release-management
+✓ spec/supply-chain-security
+✓ spec/template-lifecycle
+✓ change/update-template-ponytail-c018488
+  ℹ [INFO] file: skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted
+Totals: 9 passed, 0 failed (9 items)
+exit 0
+
+$ scripts/test-template-scripts.sh
+test-template-scripts: 243/243 passed
+exit 0
+
+$ scripts/check-em-dash.sh
+check-em-dash: no em dashes in hand-written files
+exit 0
+
+$ scripts/check-openspec-pin.sh
+check-openspec-pin: 3 records agree on 2.4.1
+exit 0
+
+$ OPENSPEC_TELEMETRY=0 OPENSPEC_CMD=/workspace/tmp/os241/prefix241/bin/openspec scripts/check-openspec-skills.sh
+check-openspec-skills: 11 generated file(s) match OpenSpec 2.4.1
+exit 0
+
+$ scripts/check-ponytail-pin.sh
+check-ponytail-pin: 3 skill(s) agree on c01848810e995f356b91dfcf5d1d24fa8c5dda67 (v5.4.0-4-gc018488)
+exit 0
+
+$ scripts/check-workflows.sh
+check-workflows: 4 workflow file(s) pass
+exit 0
+
+$ actionlint
+exit 0
+
+$ gitleaks dir --redact --no-banner .
+8:23AM INF scanned ~1352975 bytes (1.35 MB) in 74.6ms
+8:23AM INF no leaks found
+exit 0
+
+$ git diff --check origin/main
+exit 0
+
+$ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh lint
+::warning title=Unfilled CI slot::'lint' is a template slot. Derived repositories must replace it in their first project proposal.
+exit 0
+
+$ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh typecheck
+::warning title=Unfilled CI slot::'typecheck' is a template slot. Derived repositories must replace it in their first project proposal.
+exit 0
+
+$ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh test
+::warning title=Unfilled CI slot::'test' is a template slot. Derived repositories must replace it in their first project proposal.
+exit 0
+
+$ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh coverage
+::warning title=Unfilled CI slot::'coverage' is a template slot. Derived repositories must replace it in their first project proposal.
+exit 0
+
+$ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh build
+::warning title=Unfilled CI slot::'build' is a template slot. Derived repositories must replace it in their first project proposal.
+exit 0
+
