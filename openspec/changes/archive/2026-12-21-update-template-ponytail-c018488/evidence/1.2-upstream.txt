@@ -1,0 +1,37 @@
+# Upstream Ponytail audit (2026-12-21 08:23 MST)
+# Upstream repo: https://github.com/DietrichGebert/ponytail
+
+$ git rev-parse origin/HEAD
+c01848810e995f356b91dfcf5d1d24fa8c5dda67
+
+$ git describe --tags --always c01848810e995f356b91dfcf5d1d24fa8c5dda67
+v5.4.0-4-gc018488
+
+$ git log --stat 5cc61361772831d090f2f4c37129580d3be692ff..c01848810e995f356b91dfcf5d1d24fa8c5dda67
+commit c01848810e995f356b91dfcf5d1d24fa8c5dda67
+Author: DietrichGebert <dietrich.gebert@gmail.com>
+Date:   Mon Dec 14 18:44:57 2026 +0100
+
+    Show recorded subagent usage when older chat totals disagree (#1663)
+
+    Show separately measured subagent usage on the board when the saved chat cannot explain it. Keep log details out of resume counters and account for copied replies and tool waits across worktrees.
+
+ README.md                       |   2 +-
+ hooks/band/board.ts             |   9 +-
+ hooks/band/navigation.mjs       |   9 +-
+ hooks/band/threads.js           | 634 ++++++++++++++++++++++++++++++++--
+ hooks/ponytail-band-import.js   | 616 ++++++++++++++++++++++++++++-----
+ tests/band-import-forks.test.js | 743 +++++++++++++++++++++++++++++++++++++++-
+ tests/band-ledger.test.js       | 557 +++++++++++++++++++++++++++++-
+ 7 files changed, 2434 insertions(+), 136 deletions(-)
+
+$ git diff 5cc61361772831d090f2f4c37129580d3be692ff..c01848810e995f356b91dfcf5d1d24fa8c5dda67 -- skills/ponytail skills/ponytail-review skills/ponytail-audit LICENSE | wc -c
+0
+
+$ sha256sum .agents/skills/ponytail*/SKILL.md .agents/skills/ponytail*/LICENSE
+9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509  .agents/skills/ponytail/SKILL.md
+fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab  .agents/skills/ponytail/LICENSE
+d8cd6b9566e0c92907a6fd9a503860a4e332548f4a2c078aba63ab213d5a89da  .agents/skills/ponytail-review/SKILL.md
+fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab  .agents/skills/ponytail-review/LICENSE
+2b3223a02c386d1263e1b08343cb8eb3a53e444cdafb1d79e26c8ec2a8fcad28  .agents/skills/ponytail-audit/SKILL.md
+fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab  .agents/skills/ponytail-audit/LICENSE
