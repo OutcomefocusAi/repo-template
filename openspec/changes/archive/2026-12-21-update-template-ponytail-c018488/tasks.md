@@ -12,4 +12,4 @@
 
 ## 3. Archive
 
-- [ ] 3.1 Archive `update-template-ponytail-c018488` with `openspec archive update-template-ponytail-c018488 --skip-specs --yes` as the last commit in the implementation PR and re-verify `openspec validate --all --strict --no-interactive` and all local checks.
+- [x] 3.1 Archive `update-template-ponytail-c018488` with `openspec archive update-template-ponytail-c018488 --skip-specs --yes` as the last commit in the implementation PR and re-verify `openspec validate --all --strict --no-interactive` and all local checks.
