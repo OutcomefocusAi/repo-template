@@ -69,4 +69,3 @@ exit 0
 $ GITHUB_REPOSITORY=OutcomefocusAi/repo-template scripts/slot.sh build
 ::warning title=Unfilled CI slot::'build' is a template slot. Derived repositories must replace it in their first project proposal.
 exit 0
-

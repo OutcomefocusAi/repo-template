@@ -13,7 +13,7 @@ Author: DietrichGebert <dietrich.gebert@gmail.com>
 Date:   Mon Dec 14 18:44:57 2026 +0100
 
     Show recorded subagent usage when older chat totals disagree (#1663)
-    
+
     Show separately measured subagent usage on the board when the saved chat cannot explain it. Keep log details out of resume counters and account for copied replies and tool waits across worktrees.
 
  README.md                       |   2 +-
