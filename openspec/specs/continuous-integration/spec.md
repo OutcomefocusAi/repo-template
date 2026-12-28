@@ -72,11 +72,11 @@ The CI workflow SHALL run template checks on every run: `openspec validate --all
 - **THEN** the generated-skills check passes and prints how many generated files matched and the version
 
 #### Scenario: Generated skill edited
-- **WHEN** a generated skill file, including the router's `SKILL.md` or one of its `references/` files (at 2.4.x `answers.md`, `project-config.md` and `where-things-stand.md`), differs from what the pinned version generates (a hand edit to its text, or an added, removed or edited `generatedBy` stamp)
+- **WHEN** a generated skill file, including the router's `SKILL.md` or any generated `references/` file (at 2.4.x the router's `answers.md`, `project-config.md` and `where-things-stand.md`, and at 2.4.2+ `openspec-explore/references/create-change.md` and `project-recovery.md`), differs from what the pinned version generates (a hand edit to its text, or an added, removed or edited `generatedBy` stamp)
 - **THEN** CI fails with a `::error file=<path>,line=1::` annotation for that file that says it was edited and gives the fix: run `npx -y @fission-ai/openspec@<pin> update` (or `init --scope project --tools agents --profile core`) and commit the result, or revert the hand edit
 
 #### Scenario: Generated skill file missing
-- **WHEN** a file the pinned version generates is missing from the checkout, including a whole deleted `openspec-*` skill folder, the router's `SKILL.md`, one of its `references/` files (such as 2.4.x's `references/project-config.md`) or the whole `.agents/skills/openspec/` folder
+- **WHEN** a file the pinned version generates is missing from the checkout, including a whole deleted `openspec-*` skill folder, the router's `SKILL.md`, any generated `references/` file (such as 2.4.x's `openspec/references/project-config.md` or 2.4.2+'s `openspec-explore/references/create-change.md` and `project-recovery.md`) or the whole `.agents/skills/openspec/` folder
 - **THEN** CI fails with a `::error file=<path>,line=1::` annotation for each missing file that says it is missing and gives the fix: run `npx -y @fission-ai/openspec@<pin> init --scope project --tools agents --profile core` and commit the result, or restore it from git
 
 #### Scenario: Extra or untracked file in generated skills

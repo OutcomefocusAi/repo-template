@@ -1,0 +1,13 @@
+Package: @fission-ai/openspec@2.4.2
+License: MIT
+engines.node: >=22.20.0 (CI Node.js: 24.22.1)
+Published UTC: 2026-12-21T18:38:36.312Z
+Published AZ (UTC-7): 2026-12-21 11:38:36 AM AZ
+Install cutoff: --before=2026-12-22T00:00:00Z
+Upstream release: https://github.com/Fission-AI/OpenSpec/releases/tag/v2.4.2 (PR #2454, commit 328b4e8)
+
+Generated skill diff (openspec init --scope project --tools agents --profile core):
+- Modified: .agents/skills/openspec-explore/SKILL.md (+24 / -282 lines; 368 -> 110 lines, 3,323 -> 1,002 words)
+- Added: .agents/skills/openspec-explore/references/create-change.md (10 lines, 206 words)
+- Added: .agents/skills/openspec-explore/references/project-recovery.md (11 lines, 231 words)
+- Unchanged: 10 other generated files (13 generated files total, up from 11)

@@ -1,0 +1,13 @@
+Local verification summary (OpenSpec 2.4.2):
+- openspec validate --all --strict --no-interactive: 8/8 specs passed (after archive), 0 failed
+- scripts/test-template-scripts.sh: 247/247 passed (includes 4 new 2.4.2 explore reference drift tests)
+- scripts/check-em-dash.sh: pass (no em dashes in hand-written files)
+- scripts/check-openspec-pin.sh: pass (3 records agree on 2.4.2)
+- scripts/check-openspec-skills.sh: pass (13 generated file(s) match OpenSpec 2.4.2)
+- scripts/check-ponytail-pin.sh: pass (3 skill(s) agree on c01848810e995f356b91dfcf5d1d24fa8c5dda67)
+- scripts/check-workflows.sh: pass (4 workflow file(s) pass)
+- gitleaks dir --redact --no-banner .: pass (no leaks found)
+- scripts/check-commits.sh origin/main HEAD: pass
+- git diff --check origin/main: pass (clean)
+- scripts/slot.sh (lint, typecheck, test, coverage, build with GITHUB_REPOSITORY=OutcomefocusAi/repo-template): pass (5 template slot warnings)
+- actionlint: not installed locally on box; verified by GitHub Actions CI

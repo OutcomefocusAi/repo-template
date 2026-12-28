@@ -82,4 +82,3 @@ The CI workflow SHALL run template checks on every run: `openspec validate --all
 #### Scenario: Reference generation fails
 - **WHEN** `openspec init --scope project --tools agents --profile core` exits non-zero in the temporary directory, or exits zero but writes no generated skill files
 - **THEN** CI fails with a `::error file=` annotation naming `.github/workflows/ci.yml` that says the generation failed (with its output) or generated no skill files, and never reports a match
-

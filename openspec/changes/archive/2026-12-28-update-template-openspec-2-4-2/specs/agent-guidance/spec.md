@@ -42,4 +42,3 @@ OpenSpec-generated skills SHALL live in `.agents/skills/openspec/` and `.agents/
 #### Scenario: AGENTS.md rule that outranks the generated skills is removed or weakened
 - **WHEN** section 1 of `AGENTS.md` (up to the next level-2 heading) no longer contains the config-edit approval rule, the non-destructive `recovery: agent` rule (its non-destructive limit, its report, or its `recovery: user` fallback) or the statement for each rule that it takes precedence over the generated skills, or one of them is weakened ("must" changed to "may", "Not here", "adding or changing", "(or `config.yml`)", "or the agent cannot tell" or the destructive examples dropped, a clear request exempted, the report negated, or text added after the precedence sentence, which must end its rule), including when the rules are moved to a later section or under their own level-2 heading
 - **THEN** the template self-test fails and names the rule that is missing or weakened
-

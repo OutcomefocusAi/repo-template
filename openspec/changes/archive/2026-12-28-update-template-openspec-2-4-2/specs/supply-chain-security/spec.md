@@ -58,4 +58,3 @@ Every third-party tool the template uses SHALL be pinned to an exact version or 
 #### Scenario: Cutoff earlier than the pinned version
 - **WHEN** the cutoff is earlier than the pinned OpenSpec version's publish time
 - **THEN** the install step fails and no older OpenSpec version is installed
-
