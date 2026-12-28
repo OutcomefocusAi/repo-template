@@ -100,7 +100,7 @@ OpenSpec-generated skills SHALL live in `.agents/skills/openspec/` and `.agents/
 
 #### Scenario: Skills present
 - **WHEN** a reviewer lists `.agents/skills/`
-- **THEN** it contains the six OpenSpec workflow skills (propose, explore, apply-change, update-change, sync-specs, archive-change) and the `openspec` router (`SKILL.md` and its `references/` folder, which at 2.4.x holds `answers.md`, `project-config.md` and `where-things-stand.md`), all unmodified from generation
+- **THEN** it contains the six OpenSpec workflow skills (propose, explore including at 2.4.2+ its `references/` folder holding `create-change.md` and `project-recovery.md`, apply-change, update-change, sync-specs, archive-change) and the `openspec` router (`SKILL.md` and its `references/` folder, which at 2.4.x holds `answers.md`, `project-config.md` and `where-things-stand.md`), all unmodified from generation
 
 #### Scenario: OpenSpec pin records agree
 - **WHEN** a reviewer reads the `@fission-ai/openspec` install line in `.github/workflows/ci.yml`, the OpenSpec rows in the Sources and Tool pins tables of `TEMPLATE_SOURCE.md`, and any `generatedBy` value in the `.agents/skills/openspec/SKILL.md` and `.agents/skills/openspec-*/SKILL.md` files

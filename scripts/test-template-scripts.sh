@@ -394,7 +394,7 @@ sk_untracked() { mkdir .agents/skills/openspec-extra; echo "mine" > .agents/skil
 sk_pin_range() { sed -Ei 's/(@fission-ai\/openspec@)/\1^/' .github/workflows/ci.yml; }
 sk_pin_gone()  { sed -Ei '/@fission-ai\/openspec@/d' .github/workflows/ci.yml; }
 fix="npx -y @fission-ai/openspec@$pinv"
-skills 0 "check-openspec-skills: generated skills match" none "check-openspec-skills: 11 generated file(s) match OpenSpec $pinv"
+skills 0 "check-openspec-skills: generated skills match" none "check-openspec-skills: 13 generated file(s) match OpenSpec $pinv"
 total=$((total + 1))
 if grep -q -- " init --scope project --tools agents --profile core$" "$scratch/stub.log" && ! grep -qF -e "$repo/" -e "$repo " "$scratch/stub.log"; then
   echo "ok   check-openspec-skills: reference from init --scope project --tools agents --profile core outside the checkout"
@@ -425,6 +425,12 @@ sk_r_rm_dir()   { rm -r .agents/skills/openspec; }
 # 2.4.1 adds references/project-config.md (#60); deleting it or editing it by hand is drift.
 sk_r_pc_rm()    { rm .agents/skills/openspec/references/project-config.md; }
 sk_r_pc_edit()  { echo "local edit" >> .agents/skills/openspec/references/project-config.md; }
+# 2.4.2 adds openspec-explore/references/create-change.md and project-recovery.md (#66); deleting or editing them is drift.
+E=.agents/skills/openspec-explore
+sk_e_cc_rm()    { rm .agents/skills/openspec-explore/references/create-change.md; }
+sk_e_cc_edit()  { echo "local edit" >> .agents/skills/openspec-explore/references/create-change.md; }
+sk_e_pr_rm()    { rm .agents/skills/openspec-explore/references/project-recovery.md; }
+sk_e_pr_edit()  { echo "local edit" >> .agents/skills/openspec-explore/references/project-recovery.md; }
 sk_r_extra()    { echo "notes" > .agents/skills/openspec/notes.md; git add .agents/skills/openspec/notes.md; }
 sk_r_untr()     { echo "mine" > .agents/skills/openspec/references/mine.md; }
 sk_r_exec()     { chmod +x .agents/skills/openspec/SKILL.md; git add .agents/skills/openspec/SKILL.md; }
@@ -439,6 +445,10 @@ skills 1 "check-openspec-skills: deleted router SKILL.md" sk_r_rm_skill "::error
 skills 1 "check-openspec-skills: deleted router reference file" sk_r_rm_ref "::error file=$R/references/where-things-stand.md,line=1::missing"
 skills 1 "check-openspec-skills: deleted router reference project-config.md (2.4)" sk_r_pc_rm "::error file=$R/references/project-config.md,line=1::missing" "$fix init --scope project --tools agents --profile core"
 skills 1 "check-openspec-skills: edited router reference project-config.md (2.4)" sk_r_pc_edit "::error file=$R/references/project-config.md,line=1::edited" "$fix update"
+skills 1 "check-openspec-skills: deleted explore reference create-change.md (2.4.2)" sk_e_cc_rm "::error file=$E/references/create-change.md,line=1::missing" "$fix init --scope project --tools agents --profile core"
+skills 1 "check-openspec-skills: edited explore reference create-change.md (2.4.2)" sk_e_cc_edit "::error file=$E/references/create-change.md,line=1::edited" "$fix update"
+skills 1 "check-openspec-skills: deleted explore reference project-recovery.md (2.4.2)" sk_e_pr_rm "::error file=$E/references/project-recovery.md,line=1::missing" "$fix init --scope project --tools agents --profile core"
+skills 1 "check-openspec-skills: edited explore reference project-recovery.md (2.4.2)" sk_e_pr_edit "::error file=$E/references/project-recovery.md,line=1::edited" "$fix update"
 skills 1 "check-openspec-skills: router reference left from OpenSpec 2.2.0" sk_r_stale "::error file=$R/references/without-skills.md,line=1::extra" "$custom"
 skills 1 "check-openspec-skills: deleted router folder" sk_r_rm_dir "::error file=$R/SKILL.md,line=1::missing" "::error file=$R/references/answers.md,line=1::missing"
 skills 1 "check-openspec-skills: extra tracked file in the router folder" sk_r_extra "::error file=$R/notes.md,line=1::extra" "$custom"
